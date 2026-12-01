@@ -19,29 +19,8 @@ export function Home() {
         <h1>{manifest.translation.siteName}</h1>
         <p>{manifest.translation.tagline}</p>
 
-        <nav aria-label="Other Bible versions">
-          <ul
-            class="toc book-toc"
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '8px',
-              marginTop: '24px',
-              padding: 0,
-              listStyle: 'none'
-            }}
-          >
-            <li>
-              <a href="/web/" onClick={(event) => openVersion(event, '/web/')}>World English Bible (WEB)</a>
-            </li>
-            <li>
-              <a href="/asv/" onClick={(event) => openVersion(event, '/asv/')}>American Standard Version (ASV)</a>
-            </li>
-            <li>
-              <a href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>Other Versions</a>
-            </li>
-          </ul>
+        <nav class="home-version-navigation" aria-label="Bible translations">
+          <a class="home-versions-link" href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>Browse all Bible versions →</a>
         </nav>
       </section>
 
