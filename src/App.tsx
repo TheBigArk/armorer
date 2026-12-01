@@ -8,6 +8,9 @@ import { Available } from './routes/Available';
 import { Book } from './routes/Book';
 import { Home } from './routes/Home';
 import { Versions } from './routes/Versions';
+import { Compare } from './routes/Compare';
+import { TimeMachine } from './routes/TimeMachine';
+import { Emotions } from './routes/Emotions';
 import { NotFound } from './routes/NotFound';
 import { Reader } from './routes/Reader';
 import type { TranslationMetadata } from './lib/types';
@@ -47,6 +50,9 @@ function AppLayout() {
             <Route path={`${routeBase}/`} component={Home} />
             <Route path={`${routeBase}/available/`} component={AvailableRoute} />
             <Route path={`${routeBase}/versions/`} component={Versions} />
+            {manifest.translation.id === 'kjv' && <Route path="/compare/" component={Compare} />}
+            {manifest.translation.id === 'kjv' && <Route path="/time-machine/" component={TimeMachine} />}
+            {manifest.translation.id === 'kjv' && <Route path="/emotions/" component={Emotions} />}
             <Route path={`${routeBase}/:book/:chapter/`} component={ReaderRoute} />
             <Route path={`${routeBase}/:book/`} component={Book} />
             <Route default component={NotFound} />

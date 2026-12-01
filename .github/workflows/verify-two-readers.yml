@@ -54,6 +54,19 @@ jobs:
           assert.equal(Object.keys(asvManifest.content.packages).length, 1189);
           const versionsHtml = await readFile('dist/versions/index.html', 'utf8');
           assert.match(versionsHtml, /Choose a Bible version/);
+          for (const [path, title] of [
+            ['compare', 'Compare Translations'],
+            ['time-machine', 'Translation Time Machine'],
+            ['emotions', 'Explore by Emotion']
+          ]) {
+            const html = await readFile('dist/' + path + '/index.html', 'utf8');
+            assert.match(html, new RegExp(title));
+          }
+          assert.match(kjv, /Verse of the Day/);
+          assert.match(kjv, /Explore the Bible/);
+          assert.match(kjv, /Compare Translations/);
+          assert.match(kjv, /Translation Time Machine/);
+          assert.match(kjv, /Explore by Emotion/);
           for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
             const index = await readFile(`dist/${id}/index.html`, 'utf8');
             assert.match(index, /The Holy Bible/);

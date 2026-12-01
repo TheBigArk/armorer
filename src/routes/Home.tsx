@@ -33,6 +33,21 @@ export function Home() {
         : <section class="daily-verse" aria-label="Verse of the Day"><h2>Verse of the Day</h2><p class="daily-verse-loading">Loading today's verse…</p></section>
       }
 
+      <nav class="home-explore" aria-label="Explore the Bible">
+        <h2>Explore the Bible</h2>
+        <div class="home-explore-links">
+          <a href="/compare/" onClick={(event) => openVersion(event, '/compare/')}>
+            <span class="home-explore-name">Compare Translations</span><span class="home-explore-hint">Read versions side by side</span><span aria-hidden="true">→</span>
+          </a>
+          <a href="/time-machine/" onClick={(event) => openVersion(event, '/time-machine/')}>
+            <span class="home-explore-name">Translation Time Machine</span><span class="home-explore-hint">Follow English through the centuries</span><span aria-hidden="true">→</span>
+          </a>
+          <a href="/emotions/" onClick={(event) => openVersion(event, '/emotions/')}>
+            <span class="home-explore-name">Explore by Emotion</span><span class="home-explore-hint">Find relevant Bible passages</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </nav>
+
       <hr />
 
       <TableOfContents title="Old Testament" books={oldBooks} />

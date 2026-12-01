@@ -37,7 +37,7 @@ export default defineConfig(({ command }) => {
           renderTarget: '#app',
           prerenderScript: resolve('src/main.tsx'),
           additionalPrerenderRoutes: [
-            ...(base === '/' ? ['/versions/'] : []),
+            ...(base === '/' ? ['/versions/', '/compare/', '/time-machine/', '/emotions/'] : []),
             ...((['/', '/web/', '/asv/'].includes(base) ? metadata?.books : [])?.flatMap((book: { slug: string; chapterCount: number }) => [
             `/${book.slug}/`,
             ...Array.from(

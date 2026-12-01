@@ -62,35 +62,27 @@ export function VerseOfTheDay() {
   }, [repository, manifest, selected?.localDate, selected?.bookSlug, selected?.chapter, selected?.verse, retry]);
 
   if (!day || !selected) {
-    return <section class="daily-verse" aria-label="Verse of the Day"><h2>Verse of the Day</h2><p class="daily-verse-loading">Preparing today's Scripture…</p></section>;
+    return <section class="daily-verse daily-verse-compact" aria-label="Verse of the Day"><strong>Verse of the Day</strong><span>Preparing today's Scripture…</span></section>;
   }
 
   const href = withBase(`/${selected.bookSlug}/${selected.chapter}/#${selected.verse}`);
-  const dateLabel = day.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
 
   return (
-    <section class="daily-verse" aria-labelledby="daily-verse-title">
-      <div class="daily-verse-topline">
-        <h2 id="daily-verse-title">Verse of the Day</h2>
-        <span class="daily-verse-date">{dateLabel}</span>
-      </div>
-      <p class="daily-verse-theme">{selected.theme}</p>
+    <section class="daily-verse daily-verse-compact" aria-label="Verse of the Day">
+      <span class="daily-verse-label">Verse of the Day <small>· {selected.theme}</small></span>
       {displayed ? (
-        <>
-          <blockquote class="daily-verse-quote">“{displayed.text}”</blockquote>
-          <a class="daily-verse-reference" href={href}>{displayed.reference} · {translation}</a>
-          <div class="daily-verse-actions">
-            <button type="button" onClick={() => {
-              const content = `${displayed.text} — ${displayed.reference} (${translation})`;
-              if (!navigator.clipboard?.writeText) { setCopyState('failed'); return; }
-              void navigator.clipboard.writeText(content).then(() => setCopyState('copied')).catch(() => setCopyState('failed'));
-            }}>{copyState === 'copied' ? 'Copied!' : copyState === 'failed' ? 'Copy unavailable' : 'Copy verse'}</button>
-            <a href={href}>Read chapter →</a>
-          </div>
-        </>
+        <a class="daily-verse-inline" href={href} title={displayed.text}>
+          <span class="daily-verse-quote">“{displayed.text}”</span>
+          <strong class="daily-verse-reference">{displayed.reference} · {translation} →</strong>
+        </a>
       ) : unavailable ? (
-        <p class="daily-verse-loading">Today's verse couldn't load. <button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button> or <a href={href}>open the chapter</a>.</p>
-      ) : <p class="daily-verse-loading" role="status">Loading today's verse…</p>}
+        <span class="daily-verse-loading">Verse unavailable. <button type="button" onClick={() => setRetry(value => value + 1)}>Retry</button> or <a href={href}>read chapter</a>.</span>
+      ) : <span class="daily-verse-loading" role="status">Loading today's verse…</span>}
+      {displayed && <button class="daily-verse-copy" type="button" aria-label="Copy today's verse" title="Copy today's verse" onClick={() => {
+        const content = `${displayed.text} — ${displayed.reference} (${translation})`;
+        if (!navigator.clipboard?.writeText) { setCopyState('failed'); return; }
+        void navigator.clipboard.writeText(content).then(() => setCopyState('copied')).catch(() => setCopyState('failed'));
+      }}>{copyState === 'copied' ? '✓' : copyState === 'failed' ? '!' : '⧉'}</button>}
     </section>
   );
 }

@@ -615,3 +615,73 @@ hr {
 .daily-verse-loading { margin: .8rem 0 0; color: var(--muted); font-size: .72rem; }
 .daily-verse-loading button { border: 0; background: none; color: var(--link); padding: 0; cursor: pointer; text-decoration: underline; font-size: inherit; }
 @media (max-width: 575px) { .daily-verse { margin-bottom: 1.5rem; } .daily-verse-quote { line-height: 1.65; } }
+
+/* Narrow Verse of the Day: stable two-line maximum and a single compact surface. */
+.home-page .intro { margin-bottom: 1.15rem; }
+.daily-verse-compact {
+  display: flex;
+  align-items: center;
+  gap: .45rem .7rem;
+  width: min(100%, 840px);
+  max-width: 840px;
+  min-height: 2.5rem;
+  margin: 0 auto 1.1rem;
+  padding: .48rem .7rem;
+  font-size: .68rem;
+  line-height: 1.4;
+}
+.daily-verse-compact .daily-verse-label { flex: 0 0 auto; color: var(--heading); font-size: .69rem; font-weight: 700; white-space: nowrap; }
+.daily-verse-compact .daily-verse-label small { color: var(--muted); font-size: .58rem; font-weight: 400; }
+.daily-verse-compact .daily-verse-inline { display: flex; flex: 1; align-items: baseline; gap: .6rem; min-width: 0; color: var(--heading); }
+.daily-verse-compact .daily-verse-quote { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; margin: 0; font-size: .7rem; font-style: italic; line-height: 1.45; }
+.daily-verse-compact .daily-verse-reference { flex: 0 0 auto; margin: 0; color: var(--link); font-size: .61rem; white-space: nowrap; }
+.daily-verse-compact .daily-verse-loading { margin: 0; font-size: .65rem; }
+.daily-verse-copy { flex: 0 0 auto; padding: .15rem .3rem; border: 0; background: transparent; color: var(--navigation-text); font-size: .8rem; cursor: pointer; }
+.home-explore { max-width: 840px; margin: 0 auto 1.2rem; }
+.home-explore h2 { margin: 0 0 .45rem; color: var(--heading); font-size: .88rem; font-weight: 700; }
+.home-explore-links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; }
+.home-explore-links a { display: grid; grid-template-columns: 1fr auto; gap: .2rem .4rem; align-items: center; padding: .58rem .7rem; border: 1px solid var(--control-border); border-radius: .4rem; background: var(--surface); color: var(--navigation-text); text-decoration: none; }
+.home-explore-links a:hover { background: var(--surface-strong); }
+.home-explore-name { font-size: .7rem; font-weight: 700; }
+.home-explore-hint { grid-column: 1; font-size: .53rem; line-height: 1.4; color: var(--muted); }
+.home-explore-links a > span:last-child { grid-column: 2; grid-row: 1 / span 2; color: var(--link); }
+@media (max-width: 700px) {
+  .daily-verse-compact { flex-wrap: wrap; gap: .2rem .4rem; }
+  .daily-verse-compact .daily-verse-label { width: 100%; }
+  .daily-verse-compact .daily-verse-inline { flex: 1; gap: .35rem; }
+  .home-explore-links { grid-template-columns: 1fr; gap: .35rem; }
+  .home-explore-links a { padding: .48rem .6rem; }
+  .home-explore-hint { font-size: .58rem; }
+}
+
+/* Simple independent exploration pages. */
+.explore-page { max-width: 950px !important; padding-bottom: 2rem; }
+.explore-page h1 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin-bottom: .4rem; }
+.explore-intro { max-width: 750px; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+.explore-picker { margin: 1.1rem 0 1.4rem; }
+.explore-picker label, .explore-select { display: flex; flex-direction: column; gap: .3rem; font-size: .69rem; font-weight: 700; }
+.explore-picker > div { display: flex; gap: .5rem; flex-wrap: wrap; }
+.explore-picker input { flex: 1; min-width: 180px; }
+.explore-picker input, .explore-picker button, .explore-select select { padding: .45rem .6rem; border: 1px solid var(--control-border); border-radius: .3rem; background: var(--background); color: var(--text); font-size: .72rem; }
+.explore-picker button { cursor: pointer; background: var(--surface); }
+.explore-picker p { color: var(--muted); font-size: .67rem; margin: .25rem 0 0; }
+.explore-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+.explore-select { margin-bottom: .65rem; }
+.explore-panel { border: 1px solid var(--control-border); background: var(--surface); border-radius: .35rem; padding: .85rem; min-height: 190px; }
+.explore-panel header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; justify-content: space-between; }
+.explore-panel header strong { font-size: .85rem; }
+.explore-panel header span { color: var(--muted); font-size: .6rem; }
+.explore-panel p { margin: .9rem 0; font-size: .82rem; line-height: 1.65; }
+.explore-panel a { font-size: .67rem; }
+.explore-years, .explore-emotions { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.explore-years button, .explore-emotions button { cursor: pointer; padding: .45rem .65rem; background: var(--surface); border: 1px solid var(--control-border); border-radius: .3rem; color: var(--navigation-text); font-size: .72rem; }
+.explore-years button { display: flex; gap: .25rem; flex-direction: column; align-items: center; }
+.explore-years button span { font-size: .55rem; }
+.explore-years button[aria-pressed="true"], .explore-emotions button[aria-pressed="true"] { border-color: var(--link); background: var(--surface-strong); }
+.explore-emotion-results { padding: 1rem; border: 1px solid var(--control-border); border-radius: .4rem; }
+.explore-emotion-results h2 { font-size: 1.1rem; }
+.explore-emotion-results p { color: var(--muted); font-size: .74rem; }
+.explore-emotion-results ul { list-style: none; padding: 0; margin: 0; }
+.explore-emotion-results li + li { border-top: 1px solid var(--control-border); }
+.explore-emotion-results li a { display: flex; justify-content: space-between; padding: .55rem .1rem; font-size: .8rem; }
+@media(max-width:620px) { .explore-columns { grid-template-columns: 1fr; } }
