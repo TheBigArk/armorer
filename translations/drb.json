@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "drb",
+  "name": "Douay–Rheims (1899), 66-book selection",
+  "shortName": "DRB",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Douay–Rheims (1899), 66-book selection online for free.",
+  "contentVersion": "drb-ebible-2026-12.1",
+  "searchVersion": "drb-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/drb/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Douay–Rheims 1899 (eBible.org engDRA); this 66-book reader excludes the deuterocanonical books",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engDRA_usfm.zip",
+    "edition": "engDRA"
+  },
+  "canon": "./protestant-66.json"
+}
