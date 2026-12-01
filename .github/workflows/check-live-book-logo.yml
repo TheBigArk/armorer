@@ -25,6 +25,16 @@ jobs:
         run: |
           set -euo pipefail
           host="https://thefreeholybible-preview.thefreeholybible.pages.dev"
+          for attempt in $(seq 1 16); do
+            curl -fsSL --max-time 25 "$host/" -o /tmp/logo-current
+            if grep -q 'book-only-180.png' /tmp/logo-current || grep -q 'book-only.svg' /tmp/logo-current || grep -q 'book_only' /tmp/logo-current; then
+              echo "Updated preview HTML is live on attempt $attempt"
+              break
+            fi
+            echo "Attempt $attempt: old logo deployment still live"
+            if [[ "$attempt" == 16 ]]; then echo "New logo not deployed"; exit 1; fi
+            sleep 15
+          done
           for prefix in '' web asv; do
             if [[ -z "$prefix" ]]; then path='/'; else path="/$prefix/"; fi
             curl -fsSL --max-time 25 "$host$path" -o /tmp/logo-home
