@@ -67,7 +67,8 @@ export function AppBootstrap({ children, initialMetadata }: {
         )?.content;
 
         if (buildId) {
-          const cacheName = `armorer-app-${buildId}`;
+          const cachePrefix = import.meta.env.BASE_URL === '/' ? 'armorer-app-' : `armorer-${import.meta.env.BASE_URL.replaceAll('/', '')}-app-`;
+          const cacheName = `${cachePrefix}${buildId}`;
           const cacheNames = await caches.keys();
 
           if (cacheNames.includes(cacheName)) {

@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import MiniSearch from 'minisearch';
 import { analyzeSearchText, ENGLISH_STOP_WORDS } from '../shared/search-language.js';
+import { makeBookIcon } from './book-only-icons.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const configPath = resolve(root, process.env.ARMORER_TRANSLATION ?? 'translations/kjv.json');
@@ -11,7 +12,11 @@ const config = JSON.parse(await readFile(configPath, 'utf8'));
 const canonPath = resolve(dirname(configPath), config.canon);
 const canon = JSON.parse(await readFile(canonPath, 'utf8'));
 const output = resolve(root, 'public');
-const dataOutput = resolve(output, 'data');
+const baseWithLeadingSlash = config.baseUrl.startsWith('/') ? config.baseUrl : `/${config.baseUrl}`;
+const basePath = baseWithLeadingSlash.endsWith('/') ? baseWithLeadingSlash : `${baseWithLeadingSlash}/`;
+const translationOutput = basePath === '/' ? output : resolve(output, basePath.slice(1));
+const dataOutput = resolve(translationOutput, 'data');
+const iconsOutput = resolve(translationOutput, 'icons');
 
 const requiredConfigFields = [
   'id', 'name', 'shortName', 'siteName', 'tagline', 'contentVersion', 'searchVersion',
@@ -46,8 +51,6 @@ const sourceVerses = await adapter.loadTranslationSource({
 });
 if (!Array.isArray(sourceVerses)) throw new Error('Translation source adapter must return an array of verses');
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
-const baseWithLeadingSlash = config.baseUrl.startsWith('/') ? config.baseUrl : `/${config.baseUrl}`;
-const basePath = baseWithLeadingSlash.endsWith('/') ? baseWithLeadingSlash : `${baseWithLeadingSlash}/`;
 const assetUrl = (path) => `${basePath}${path}`.replace(/\/+/g, '/');
 
 const byBook = new Map(canon.books.map((book) => [book.id, new Map()]));
@@ -67,12 +70,14 @@ for (const verse of sourceVerses) {
 }
 
 await rm(dataOutput, { recursive: true, force: true });
-await rm(resolve(output, 'icons'), { recursive: true, force: true });
+await rm(iconsOutput, { recursive: true, force: true });
 await mkdir(resolve(dataOutput, 'chapters'), { recursive: true });
 await mkdir(resolve(dataOutput, 'search'), { recursive: true });
-await mkdir(resolve(output, 'icons'), { recursive: true });
-if (config.cname) await writeFile(resolve(output, 'CNAME'), `${config.cname}\n`);
-else await rm(resolve(output, 'CNAME'), { force: true });
+await mkdir(iconsOutput, { recursive: true });
+if (basePath === '/') {
+  if (config.cname) await writeFile(resolve(output, 'CNAME'), `${config.cname}\n`);
+  else await rm(resolve(output, 'CNAME'), { force: true });
+}
 
 const orderedChapters = [];
 for (const book of canon.books) {
@@ -85,10 +90,23 @@ for (const book of canon.books) {
   }
   book.chapterCount = chapterCount;
   for (const chapter of chapterNumbers) {
-    const verses = chapters.get(chapter).sort((a, b) => a.number - b.number);
-    if (verses.length === 0 || verses.some((verse, index) => verse.number < 1 || (index > 0 && verse.number <= verses[index - 1].number))) {
+    const rawVerses = chapters.get(chapter).sort((a, b) => a.number - b.number);
+    if (rawVerses.length === 0 || rawVerses.some((verse) => verse.number < 1)) {
       throw new Error(`Translation source verse numbering is invalid for ${book.title} ${chapter}`);
     }
+    // Some historical USFM editions contain more than one fragment with the
+    // same verse marker. Preserve both fragments under one verse number.
+    const combined = new Map();
+    for (const verse of rawVerses) {
+      const earlier = combined.get(verse.number);
+      if (!earlier) {
+        combined.set(verse.number, { ...verse });
+      } else if (earlier.text !== verse.text) {
+        earlier.text += ' ' + verse.text;
+        earlier.html += ' ' + verse.html;
+      }
+    }
+    const verses = [...combined.values()];
     orderedChapters.push({ book, chapter, verses });
   }
 }
@@ -198,19 +216,17 @@ await writeFile(resolve(dataOutput, 'translation.json'), JSON.stringify({
   searchVersion: config.searchVersion
 }));
 
-const iconSources = [
-  ['android-chrome-192x192.png', 'armorer-192.png', '192x192'],
-  ['android-chrome-512x512.png', 'armorer-512.png', '512x512']
-];
 const manifestIcons = [];
-for (const [sourceName, outputName, sizes] of iconSources) {
-  const bytes = await readFile(resolve(root, 'src/favicon', sourceName));
-  const hashedName = outputName.replace('.png', `.${sha256(bytes).slice(0, 12)}.png`);
-  await writeFile(resolve(output, 'icons', hashedName), bytes);
-  manifestIcons.push({ src: assetUrl(`icons/${hashedName}`), sizes, type: 'image/png', purpose: 'any maskable' });
+for (const size of [16, 32, 180, 192, 512]) {
+  const name = `book-only-${size}.png`;
+  const bytes = await makeBookIcon(size);
+  await writeFile(resolve(iconsOutput, name), bytes);
+  if (size === 192 || size === 512) {
+    manifestIcons.push({ src: assetUrl(`icons/${name}`), sizes: `${size}x${size}`, type: 'image/png', purpose: 'any maskable' });
+  }
 }
 
-await writeFile(resolve(output, 'site.webmanifest'), JSON.stringify({
+await writeFile(resolve(translationOutput, 'site.webmanifest'), JSON.stringify({
   id: basePath,
   name: `${config.siteName} — ${config.name}`,
   short_name: config.siteName,

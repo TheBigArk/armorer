@@ -15,9 +15,8 @@ const htmlEscape = (value: string) => value
   .replaceAll('>', '&gt;');
 
 function readGeneratedMetadata() {
-  const pointer = JSON.parse(readFileSync(resolve('public/data/translation.json'), 'utf8'));
+  const pointer = JSON.parse(readFileSync(resolve('public', base.slice(1), 'data/translation.json'), 'utf8'));
   let manifestPath = pointer.manifestUrl as string;
-  if (base !== '/' && manifestPath.startsWith(base)) manifestPath = manifestPath.slice(base.length);
   const manifest = JSON.parse(readFileSync(resolve('public', manifestPath.replace(/^\//, '')), 'utf8'));
   return { translation: manifest.translation, books: manifest.books };
 }
@@ -27,6 +26,7 @@ export default defineConfig(({ command }) => {
   const metadata = prerenderEnabled ? readGeneratedMetadata() : undefined;
   return {
     base,
+    publicDir: base === '/' ? 'public' : resolve('public', base.slice(1)),
     define: {
       __ARMORER_PRERENDER_METADATA__: JSON.stringify(metadata ?? null)
     },
@@ -36,13 +36,16 @@ export default defineConfig(({ command }) => {
           enabled: prerenderEnabled,
           renderTarget: '#app',
           prerenderScript: resolve('src/main.tsx'),
-          additionalPrerenderRoutes: metadata?.books.flatMap((book: { slug: string; chapterCount: number }) => [
+          additionalPrerenderRoutes: [
+            ...(base === '/' ? ['/versions/', '/compare/', '/time-machine/', '/emotions/'] : []),
+            ...((['/', '/web/', '/asv/'].includes(base) ? metadata?.books : [])?.flatMap((book: { slug: string; chapterCount: number }) => [
             `/${book.slug}/`,
             ...Array.from(
               { length: book.chapterCount },
               (_, index) => `/${book.slug}/${index + 1}/`
             )
-          ]),
+          ]) ?? [])
+          ],
           previewMiddlewareEnabled: false,
           previewMiddlewareFallback: '/404'
         }
@@ -51,6 +54,7 @@ export default defineConfig(({ command }) => {
         name: 'armorer-translation-html',
         transformIndexHtml(html: string) {
           return html
+            .replaceAll('__ARMORER_BASE__', base)
             .replaceAll('__ARMORER_LANGUAGE__', htmlEscape(translation.language))
             .replaceAll('__ARMORER_DESCRIPTION__', htmlEscape(translation.tagline))
             .replaceAll('__ARMORER_SITE_NAME__', htmlEscape(translation.siteName));
@@ -78,6 +82,8 @@ export default defineConfig(({ command }) => {
       }
     ],
     build: {
+      outDir: base === '/' ? 'dist' : resolve('dist', base.slice(1)),
+      emptyOutDir: true,
       manifest: true,
       target: ['es2022', 'chrome122', 'edge122', 'firefox128', 'safari18', 'ios18'],
       rollupOptions: {

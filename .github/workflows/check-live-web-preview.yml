@@ -1,0 +1,33 @@
+name: Diagnose live WEB Preview
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-live-web-preview.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect both preview HTML versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in 'https://d9d9884d.thefreeholybible.pages.dev' 'https://thefreeholybible-preview.thefreeholybible.pages.dev'; do
+            echo "HOST=$host"
+            for path in / /web/ /web/genesis/1/ /web/data/translation.json /web/sw.js /sw.js; do
+              code=$(curl -L -sS -o /tmp/web-inspect -w '%{http_code}' --max-time 25 "$host$path" || true)
+              echo "PATH=$path STATUS=$code BYTES=$(wc -c </tmp/web-inspect)"
+              case "$path" in
+                /web/|/web/genesis/1/)
+                  for pattern in 'Book not found' 'Read the World English Bible online for free.' 'Genesis' 'web/assets/' 'src="/assets/'; do
+                    if grep -Fq "$pattern" /tmp/web-inspect; then echo "FOUND=$pattern"; fi
+                  done
+                  ;;
+                /web/data/translation.json)
+                  head -c 260 /tmp/web-inspect; echo
+                  ;;
+              esac
+            done
+          done

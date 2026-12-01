@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "gnv",
+  "name": "Geneva Bible (1599)",
+  "shortName": "GNV",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Geneva Bible (1599) online for free.",
+  "contentVersion": "gnv-ebible-2026-12.1",
+  "searchVersion": "gnv-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/gnv/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Geneva Bible (1599 edition), eBible.org enggnv",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/enggnv_usfm.zip",
+    "edition": "enggnv"
+  },
+  "canon": "./protestant-66.json"
+}

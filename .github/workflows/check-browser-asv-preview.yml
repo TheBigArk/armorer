@@ -1,0 +1,70 @@
+name: Browser-check ASV Preview
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-browser-asv-preview.yml'
+      - 'src/routes/Home.tsx'
+      - 'translations/asv.json'
+      - 'package.json'
+      - 'src/components/Header.tsx'
+      - 'scripts/build-service-worker.mjs'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Check KJV to ASV to KJV and distinct Bible text
+        timeout-minutes: 4
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          const page = await browser.newPage();
+          const base = 'https://thefreeholybible-preview.thefreeholybible.pages.dev';
+          try {
+            await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:20000});
+            await page.getByRole('link',{name:'American Standard Version (ASV)'}).click({timeout:20000});
+            await page.waitForURL(base+'/asv/',{timeout:20000});
+            await page.getByText('Read the American Standard Version (ASV) online for free.').waitFor({timeout:20000});
+            console.log('ASV HOME loaded',page.url());
+            await page.getByRole('link',{name:'Genesis',exact:true}).click();
+            await page.waitForURL(base+'/asv/genesis/',{timeout:20000});
+            await page.getByRole('link',{name:'1',exact:true}).first().click();
+            await page.waitForURL(base+'/asv/genesis/1/',{timeout:20000});
+            await page.getByText('In the beginning God created the heavens and the earth.',{exact:false}).first().waitFor({timeout:30000});
+            console.log('ASV GENESIS displays ASV text, not KJV or WEB');
+            await page.getByRole('link',{name:'Main home'}).click();
+            await page.waitForURL(base+'/',{timeout:20000});
+            await page.getByRole('heading',{name:'Old Testament'}).waitFor({timeout:20000});
+            console.log('RETURN TO KJV successful');
+            await page.getByRole('link',{name:/Compare Translations/}).click();
+            await page.waitForURL(base+'/compare/',{timeout:20000});
+            await page.locator('.explore-panel').nth(1).getByText(/For God so loved/).waitFor({timeout:30000});
+            const compared = await page.locator('.explore-panel').nth(1).textContent();
+            assert.ok(!compared.includes('strong='),'WEB comparison must not expose Strong markup');
+            await page.goto(base+'/time-machine/');
+            await page.getByRole('heading',{name:'Translation Time Machine'}).waitFor();
+            await page.getByRole('button',{name:/1901/}).click();
+            await page.getByText('American Standard Version').first().waitFor();
+            await page.goto(base+'/emotions/');
+            await page.getByRole('button',{name:'Afraid'}).click();
+            await page.locator('.emotion-verse-text').waitFor({timeout:30000});
+            const firstReference = await page.locator('.emotion-verse-heading h3').textContent();
+            await page.getByRole('button',{name:/Another verse/}).click();
+            await page.locator('.emotion-verse-text').waitFor({timeout:30000});
+            const secondReference = await page.locator('.emotion-verse-heading h3').textContent();
+            assert.notEqual(firstReference,secondReference,'emotion verses should advance without repeats');
+            console.log('EXPLORE: comparison, time machine and non-repeating verses passed');
+          } finally {await browser.close();}
+          JS

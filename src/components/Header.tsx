@@ -3,7 +3,7 @@ import { useLocation } from 'preact-iso';
 import { useApp } from '../app-context';
 import { parseReferenceQuery, referenceUrl } from '../lib/reference';
 import { withBase } from '../lib/urls';
-import logo from '../img/book_white.png';
+import logo from '../img/book_only.svg';
 
 export function Header() {
   const location = useLocation();
@@ -59,11 +59,40 @@ export function Header() {
 
   return (
     <header class="app-header">
-      <a href={withBase('/')} class="brand" aria-label={manifest.translation.siteName}>
-        <img src={logo} width="45" height="45" alt="" />
-        <span>{manifest.translation.siteName}</span>
-      </a>
-      <div class="search-box">
+      <div class="brand-navigation">
+        <a href={withBase('/')} class="brand" aria-label={manifest.translation.siteName}>
+          <img src={logo} width="86" height="45" alt="" />
+          <span>{manifest.translation.siteName}</span>
+        </a>
+        {manifest.translation.id !== 'kjv' && (
+          <a
+            href="/"
+            class="main-site-link"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              window.location.assign('/');
+            }}
+          >
+            Main home
+          </a>
+        )}
+        <a
+          href="/versions/"
+          class="main-site-link"
+          aria-current={location.path === '/versions/' ? 'page' : undefined}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            event.stopPropagation();
+            window.location.assign('/versions/');
+          }}
+        >
+          All versions
+        </a>
+      </div>
+      {location.path !== '/versions/' && <div class="search-box">
         <label class="visually-hidden" for="search">Search or go to a scripture reference</label>
         <input
           id="search"
@@ -78,7 +107,13 @@ export function Header() {
           }}
         />
         <button type="button" class="book-filter" onClick={addBookFilter} title="Add book filter">book:</button>
-      </div>
+      </div>}
+      {location.path !== '/versions/' && (
+        <div class="reading-version-banner" role="status">
+          <span>You're reading:</span>
+          <strong>{manifest.translation.name} ({manifest.translation.shortName})</strong>
+        </div>
+      )}
     </header>
   );
 }

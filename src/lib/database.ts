@@ -1,4 +1,6 @@
-const DATABASE_NAME = 'armorer-offline-v2';
+const DATABASE_NAME = import.meta.env.BASE_URL === '/'
+  ? 'armorer-offline-v2'
+  : `armorer-offline-v2-${import.meta.env.BASE_URL.replace(/[^a-z0-9]/gi, '-')}`;
 const DATABASE_VERSION = 1;
 
 export type StoreName = 'meta' | 'chapters' | 'search';

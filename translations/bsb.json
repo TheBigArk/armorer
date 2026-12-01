@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "bsb",
+  "name": "Berean Standard Bible",
+  "shortName": "BSB",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Berean Standard Bible online for free.",
+  "contentVersion": "bsb-ebible-2026-12.1",
+  "searchVersion": "bsb-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/bsb/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Berean Standard Bible, public domain since April 30, 2023; eBible.org engbsb",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engbsb_usfm.zip",
+    "edition": "engbsb"
+  },
+  "canon": "./protestant-66.json"
+}

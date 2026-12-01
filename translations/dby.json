@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "dby",
+  "name": "Darby Translation",
+  "shortName": "DBY",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Darby Translation online for free.",
+  "contentVersion": "dby-ebible-2026-12.1",
+  "searchVersion": "dby-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/dby/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Darby Translation by J. N. Darby, eBible.org engDBY",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engDBY_usfm.zip",
+    "edition": "engDBY"
+  },
+  "canon": "./protestant-66.json"
+}

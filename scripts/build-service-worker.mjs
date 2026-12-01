@@ -5,7 +5,9 @@ import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = resolve(root, 'dist');
+const basePath = process.env.ARMORER_SW_BASE ?? '/';
+const dist = resolve(root, 'dist', basePath === '/' ? '' : basePath.replace(/^\/+|\/+$/g, ''));
+const cachePrefix = basePath === '/' ? 'armorer-app-' : `armorer-${basePath.replaceAll('/', '')}-app-`;
 
 async function filesIn(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -76,7 +78,8 @@ const revisions = await Promise.all(shellFiles.map(async (file) => {
 
 const source = `
 const BUILD_ID = ${JSON.stringify(buildId)};
-const CACHE_NAME = 'armorer-app-' + BUILD_ID;
+const CACHE_PREFIX = ${JSON.stringify(cachePrefix)};
+const CACHE_NAME = CACHE_PREFIX + BUILD_ID;
 const BASE = new URL('./', self.location.href).pathname;
 const SHELL = ${JSON.stringify(revisions.map(([file, revision]) => ({
   url: `./${file}`,
@@ -127,7 +130,7 @@ async function writeState(state) {
 async function fallbackCacheName() {
   const names = (await caches.keys())
     .filter((name) =>
-      name.startsWith('armorer-app-') && name !== CACHE_NAME
+      name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME
     );
 
   const candidates = [];
@@ -272,7 +275,7 @@ self.addEventListener('message', (event) => {
     await Promise.all(
       keys
         .filter((key) =>
-          key.startsWith('armorer-app-') && key !== CACHE_NAME
+          key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME
         )
         .map((key) => caches.delete(key))
     );
@@ -286,7 +289,8 @@ self.addEventListener('fetch', (event) => {
 
   if (
     url.origin !== self.location.origin ||
-    !url.pathname.startsWith(BASE)
+    !url.pathname.startsWith(BASE) ||
+    (BASE === '/' && ['/web/', '/asv/', '/ylt/', '/dby/', '/wbt/', '/drb/', '/gnv/', '/rv/', '/bsb/', '/msb/'].some((prefix) => url.pathname.startsWith(prefix)))
   ) {
     return;
   }

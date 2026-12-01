@@ -1,0 +1,52 @@
+name: Check live book-only branding
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-live-book-logo.yml'
+      - 'src/img/book_only.svg'
+      - 'src/components/Header.tsx'
+      - 'src/routes/Home.tsx'
+      - 'src/styles.css'
+      - 'src/favicon/book-only.svg'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'scripts/build-translation.mjs'
+      - 'scripts/book-only-icons.mjs'
+  workflow_dispatch:
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Confirm logo and icons served by Cloudflare Preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="https://thefreeholybible-preview.thefreeholybible.pages.dev"
+          for attempt in $(seq 1 16); do
+            curl -fsSL --max-time 25 "$host/" -o /tmp/logo-current
+            if grep -q 'book-only-180.png' /tmp/logo-current || grep -q 'book-only.svg' /tmp/logo-current || grep -q 'book_only' /tmp/logo-current; then
+              echo "Updated preview HTML is live on attempt $attempt"
+              break
+            fi
+            echo "Attempt $attempt: old logo deployment still live"
+            if [[ "$attempt" == 16 ]]; then echo "New logo not deployed"; exit 1; fi
+            sleep 15
+          done
+          for prefix in '' web asv; do
+            if [[ -z "$prefix" ]]; then path='/'; else path="/$prefix/"; fi
+            curl -fsSL --max-time 25 "$host$path" -o /tmp/logo-home
+            echo "PAGE=$path"
+            echo "ICON REFERENCES:"
+            grep -oE '<link[^>]+(icon|manifest)[^>]+>' /tmp/logo-home | head -n 5 || true
+            grep -q 'data:image/svg+xml\|book_only\|book-only' /tmp/logo-home || { echo "Book-only SVG or asset not detected"; exit 1; }
+            if grep -q 'book_white' /tmp/logo-home; then echo "Old helmet logo still referenced"; exit 1; fi
+            manifest_path="${path}site.webmanifest"
+            curl -fsSL --max-time 25 "$host$manifest_path" -o /tmp/logo-manifest
+            grep -q 'book-only-192.png' /tmp/logo-manifest
+            curl -fsSL --max-time 25 "$host${path}icons/book-only-180.png" -o /tmp/logo-apple
+            python3 -c "from pathlib import Path; b=Path('/tmp/logo-apple').read_bytes(); assert b[:8]==bytes([137,80,78,71,13,10,26,10]); print('Apple icon PNG valid,',len(b),'bytes')"
+          done
+          echo "Logo and favicon visible across KJV WEB ASV"

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "wbt",
+  "name": "Webster's Bible",
+  "shortName": "WBT",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Webster's Bible online for free.",
+  "contentVersion": "wbt-ebible-2026-12.1",
+  "searchVersion": "wbt-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/wbt/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Noah Webster Bible (1833), eBible.org engwebster",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engwebster_usfm.zip",
+    "edition": "engwebster"
+  },
+  "canon": "./protestant-66.json"
+}

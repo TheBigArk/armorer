@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "web",
+  "name": "World English Bible",
+  "shortName": "WEB",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the World English Bible online for free.",
+  "contentVersion": "web-engwebp-2026-11.1",
+  "searchVersion": "web-engwebp-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/web/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "World English Bible (WEB), 66-book Protestant edition, eBible.org engwebp. World English Bible is a trademark of eBible.org.",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+    "edition": "engwebp"
+  },
+  "canon": "./protestant-66.json"
+}

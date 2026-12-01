@@ -1,0 +1,104 @@
+name: Verify ten Bible readers preview build
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'src/**'
+      - 'scripts/**'
+      - 'translations/**'
+      - '.github/workflows/verify-two-readers.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Confirm independent KJV WEB and ASV HTML
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile, stat } from 'node:fs/promises';
+          const kjv = await readFile('dist/index.html', 'utf8');
+          const web = await readFile('dist/web/index.html', 'utf8');
+          const webGenesis = await readFile('dist/web/genesis/1/index.html', 'utf8');
+          assert.match(kjv, /The Holy Bible/);
+          assert.match(web, /World English Bible/);
+          assert.match(webGenesis, /Genesis/);
+          assert.doesNotMatch(web, /Book not found/);
+          assert.ok((await stat('dist/web/data/translation.json')).size > 0);
+          assert.ok((await stat('dist/web/sw.js')).size > 0);
+          assert.ok((await stat('dist/sw.js')).size > 0);
+          const asv = await readFile('dist/asv/index.html', 'utf8');
+          const asvGenesis = await readFile('dist/asv/genesis/1/index.html', 'utf8');
+          assert.match(asv, /American Standard Version/);
+          assert.match(asvGenesis, /Genesis/);
+          assert.doesNotMatch(asv, /Book not found/);
+          assert.ok((await stat('dist/asv/data/translation.json')).size > 0);
+          assert.ok((await stat('dist/asv/sw.js')).size > 0);
+          const asvPointer = JSON.parse(await readFile('dist/asv/data/translation.json', 'utf8'));
+          assert.equal(asvPointer.translationId, 'asv');
+          const asvManifest = JSON.parse(await readFile('dist/' + asvPointer.manifestUrl.replace(/^\//, ''), 'utf8'));
+          assert.equal(asvManifest.books.length, 66);
+          assert.equal(asvManifest.content.packageCount, 1189);
+          assert.equal(Object.keys(asvManifest.content.packages).length, 1189);
+          const versionsHtml = await readFile('dist/versions/index.html', 'utf8');
+          assert.match(versionsHtml, /Choose a Bible version/);
+          for (const [path, title] of [
+            ['compare', 'Compare Translations'],
+            ['time-machine', 'Translation Time Machine'],
+            ['emotions', 'Explore by Emotion']
+          ]) {
+            const html = await readFile('dist/' + path + '/index.html', 'utf8');
+            assert.match(html, new RegExp(title));
+          }
+          assert.match(kjv, /Verse of the Day/);
+          assert.match(kjv, /Explore the Bible/);
+          assert.match(kjv, /Compare Translations/);
+          assert.match(kjv, /Translation Time Machine/);
+          assert.match(kjv, /Explore by Emotion/);
+          for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
+            const index = await readFile(`dist/${id}/index.html`, 'utf8');
+            assert.match(index, /The Holy Bible/);
+            assert.ok((await stat(`dist/${id}/sw.js`)).size > 0);
+            const pointer = JSON.parse(await readFile(`dist/${id}/data/translation.json`, 'utf8'));
+            assert.equal(pointer.translationId, id);
+            const manifest = JSON.parse(await readFile('dist/' + pointer.manifestUrl.replace(/^[/]+/, ''), 'utf8'));
+            assert.equal(manifest.books.length, 66, id + ' books');
+            assert.equal(manifest.content.packageCount, id === 'drb' ? 1197 : 1189, id + ' chapters');
+            assert.ok(manifest.search.documentCount > 30000, id + ' indexed verses');
+          }
+          const redirects = await readFile('dist/_redirects', 'utf8');
+          for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
+            assert.ok(redirects.includes('/' + id + '/:book/:chapter/ /' + id + '/index.html 200'), id + ' chapter rewrite');
+            assert.ok(redirects.includes('/' + id + '/:book/ /' + id + '/index.html 200'), id + ' book rewrite');
+          }
+          const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+          const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+          assert.equal(locs.length, new Set(locs).size, 'unique sitemap URLs');
+          assert.ok(locs.length > 12000 && locs.length < 15000, 'expected all ten versions');
+          for (const path of ['/versions/', '/compare/', '/time-machine/', '/emotions/',
+            '/genesis/1/', '/web/genesis/1/', '/asv/john/3/',
+            '/ylt/john/3/', '/drb/psalms/23/', '/bsb/revelation/22/']) {
+            assert.ok(locs.includes('https://thefreeholybible.com' + path), 'sitemap missing ' + path);
+          }
+          const robots = await readFile('dist/robots.txt', 'utf8');
+          assert.match(robots, /Sitemap: https:\/\/thefreeholybible.com\/sitemap.xml/);
+          for (const id of ['kjv', 'web', 'asv', 'ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
+            const base = id === 'kjv' ? '/' : '/' + id + '/';
+            const expected = locs.filter(url => url.startsWith('https://thefreeholybible.com' + base));
+            assert.ok(expected.length > 1100, id + ' complete sitemap');
+          }
+          console.log('Ten Bible readers, complete sitemap, catalog and Pages rewrites verified.');
+          JS

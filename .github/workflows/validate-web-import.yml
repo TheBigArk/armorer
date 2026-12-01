@@ -1,0 +1,49 @@
+name: Validate World English Bible Import
+
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - 'translations/web.json'
+      - 'translations/protestant-66.json'
+      - 'scripts/build-translation.mjs'
+      - 'scripts/source-adapters/web-usfm.mjs'
+      - '.github/workflows/validate-web-import.yml'
+  workflow_dispatch:
+
+jobs:
+  verify-web-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Import official WEB text without touching KJV
+        env:
+          ARMORER_TRANSLATION: translations/web.json
+        run: node scripts/build-translation.mjs
+      - name: Verify the full 66-book WEB manifest
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const pointer = JSON.parse(await readFile('public/web/data/translation.json', 'utf8'));
+          assert.equal(pointer.translationId, 'web');
+          const manifestPath = 'public/' + pointer.manifestUrl.replace(/^\//, '');
+          const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+          assert.equal(manifest.translation.id, 'web');
+          assert.equal(manifest.books.length, 66, 'WEB must contain all 66 canonical books');
+          assert.equal(manifest.content.packageCount, 1189, 'WEB must contain 1189 chapters');
+          assert.equal(Object.keys(manifest.content.packages).length, 1189);
+          for (const [path, entry] of Object.entries(manifest.content.packages)) {
+            assert.ok(path.startsWith('/'), 'Chapter route must be canonical');
+            assert.ok(entry.url.startsWith('/web/data/chapters/'), 'WEB assets must be isolated under /web/');
+          }
+          console.log('WEB validation passed: 66 books, 1189 chapters, isolated /web/data/');
+          JS
