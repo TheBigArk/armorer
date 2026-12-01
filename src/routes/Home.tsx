@@ -28,10 +28,10 @@ export function Home() {
         </nav>
       </section>
 
-      {manifest.translation.id === 'kjv' && (ready
+      {ready
         ? <VerseOfTheDay />
         : <section class="daily-verse" aria-label="Verse of the Day"><h2>Verse of the Day</h2><p class="daily-verse-loading">Loading today's verse…</p></section>
-      )}
+      }
 
       <hr />
 

@@ -11,6 +11,7 @@ interface DisplayedVerse extends DailyVerse {
 
 export function VerseOfTheDay() {
   const { repository, manifest } = useContentApp();
+  const translation = manifest.translation.shortName;
   const [day, setDay] = useState<Date | null>(null);
   const [displayed, setDisplayed] = useState<DisplayedVerse | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -58,7 +59,7 @@ export function VerseOfTheDay() {
       });
     }).catch(() => { if (active) setUnavailable(true); });
     return () => { active = false; };
-  }, [repository, manifest, selected?.localDate, retry]);
+  }, [repository, manifest, selected?.localDate, selected?.bookSlug, selected?.chapter, selected?.verse, retry]);
 
   if (!day || !selected) {
     return <section class="daily-verse" aria-label="Verse of the Day"><h2>Verse of the Day</h2><p class="daily-verse-loading">Preparing today's Scripture…</p></section>;
@@ -77,10 +78,10 @@ export function VerseOfTheDay() {
       {displayed ? (
         <>
           <blockquote class="daily-verse-quote">“{displayed.text}”</blockquote>
-          <a class="daily-verse-reference" href={href}>{displayed.reference} · KJV</a>
+          <a class="daily-verse-reference" href={href}>{displayed.reference} · {translation}</a>
           <div class="daily-verse-actions">
             <button type="button" onClick={() => {
-              const content = `${displayed.text} — ${displayed.reference} (KJV)`;
+              const content = `${displayed.text} — ${displayed.reference} (${translation})`;
               if (!navigator.clipboard?.writeText) { setCopyState('failed'); return; }
               void navigator.clipboard.writeText(content).then(() => setCopyState('copied')).catch(() => setCopyState('failed'));
             }}>{copyState === 'copied' ? 'Copied!' : copyState === 'failed' ? 'Copy unavailable' : 'Copy verse'}</button>
