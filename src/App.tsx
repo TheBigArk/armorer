@@ -7,6 +7,7 @@ import { SearchResults } from './components/SearchResults';
 import { Available } from './routes/Available';
 import { Book } from './routes/Book';
 import { Home } from './routes/Home';
+import { Versions } from './routes/Versions';
 import { NotFound } from './routes/NotFound';
 import { Reader } from './routes/Reader';
 import type { TranslationMetadata } from './lib/types';
@@ -45,6 +46,7 @@ function AppLayout() {
           <Router onRouteChange={() => { document.documentElement.lang = manifest.translation.language; }}>
             <Route path={`${routeBase}/`} component={Home} />
             <Route path={`${routeBase}/available/`} component={AvailableRoute} />
+            <Route path={`${routeBase}/versions/`} component={Versions} />
             <Route path={`${routeBase}/:book/:chapter/`} component={ReaderRoute} />
             <Route path={`${routeBase}/:book/`} component={Book} />
             <Route default component={NotFound} />
