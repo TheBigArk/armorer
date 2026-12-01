@@ -3,7 +3,7 @@ import { useLocation } from 'preact-iso';
 import { useApp } from '../app-context';
 import { parseReferenceQuery, referenceUrl } from '../lib/reference';
 import { withBase } from '../lib/urls';
-import logo from '../img/book_white.png';
+import logo from '../img/book_only.svg';
 
 export function Header() {
   const location = useLocation();
@@ -61,7 +61,7 @@ export function Header() {
     <header class="app-header">
       <div class="brand-navigation">
         <a href={withBase('/')} class="brand" aria-label={manifest.translation.siteName}>
-          <img src={logo} width="45" height="45" alt="" />
+          <img src={logo} width="86" height="45" alt="" />
           <span>{manifest.translation.siteName}</span>
         </a>
         {manifest.translation.id !== 'kjv' && (
