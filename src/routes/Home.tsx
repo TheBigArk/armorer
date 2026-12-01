@@ -33,19 +33,13 @@ export function Home() {
             }}
           >
             <li>
-              <a href="#web-version">
-                World English Bible (WEB)
-              </a>
+              <a href={withBase('/web/')}>World English Bible (WEB)</a>
             </li>
             <li>
-              <a href="#msb-version">
-                Majority Standard Bible (MSB)
-              </a>
+              <a href={withBase('/msb/')}>Majority Standard Bible (MSB)</a>
             </li>
             <li>
-              <a href="#other-versions">
-                Other Versions
-              </a>
+              <a href={withBase('/versions/')}>Other Versions</a>
             </li>
           </ul>
         </nav>
@@ -55,33 +49,6 @@ export function Home() {
 
       <TableOfContents title="Old Testament" books={oldBooks} />
       <TableOfContents title="New Testament" books={newBooks} />
-
-      <section
-        id="web-version"
-        class="testament"
-        style={{ textAlign: 'center' }}
-      >
-        <h2>World English Bible (WEB)</h2>
-        <p>Coming soon.</p>
-      </section>
-
-      <section
-        id="msb-version"
-        class="testament"
-        style={{ textAlign: 'center' }}
-      >
-        <h2>Majority Standard Bible (MSB)</h2>
-        <p>Coming soon.</p>
-      </section>
-
-      <section
-        id="other-versions"
-        class="testament"
-        style={{ textAlign: 'center' }}
-      >
-        <h2>Other Versions</h2>
-        <p>More Bible versions will be added here.</p>
-      </section>
 
       <Footer />
     </main>
