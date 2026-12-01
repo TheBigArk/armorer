@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import MiniSearch from 'minisearch';
 import { analyzeSearchText, ENGLISH_STOP_WORDS } from '../shared/search-language.js';
+import { makeBookIcon } from './book-only-icons.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const configPath = resolve(root, process.env.ARMORER_TRANSLATION ?? 'translations/kjv.json');
@@ -202,16 +203,14 @@ await writeFile(resolve(dataOutput, 'translation.json'), JSON.stringify({
   searchVersion: config.searchVersion
 }));
 
-const iconSources = [
-  ['android-chrome-192x192.png', 'armorer-192.png', '192x192'],
-  ['android-chrome-512x512.png', 'armorer-512.png', '512x512']
-];
 const manifestIcons = [];
-for (const [sourceName, outputName, sizes] of iconSources) {
-  const bytes = await readFile(resolve(root, 'src/favicon', sourceName));
-  const hashedName = outputName.replace('.png', `.${sha256(bytes).slice(0, 12)}.png`);
-  await writeFile(resolve(iconsOutput, hashedName), bytes);
-  manifestIcons.push({ src: assetUrl(`icons/${hashedName}`), sizes, type: 'image/png', purpose: 'any maskable' });
+for (const size of [16, 32, 180, 192, 512]) {
+  const name = `book-only-${size}.png`;
+  const bytes = await makeBookIcon(size);
+  await writeFile(resolve(iconsOutput, name), bytes);
+  if (size === 192 || size === 512) {
+    manifestIcons.push({ src: assetUrl(`icons/${name}`), sizes: `${size}x${size}`, type: 'image/png', purpose: 'any maskable' });
+  }
 }
 
 await writeFile(resolve(translationOutput, 'site.webmanifest'), JSON.stringify({
