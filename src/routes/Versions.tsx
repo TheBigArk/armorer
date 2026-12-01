@@ -10,20 +10,20 @@ type Version = {
   href?: string;
 };
 
-const available: Version[] = [
+const classics: Version[] = [
   { code: 'KJV', name: 'King James Version', date: '1769 edition', description: 'The classic English Bible, renowned for its enduring literary style.', href: '/' },
   { code: 'WEB', name: 'World English Bible', date: '2020', description: 'A modern-English translation intended for unrestricted sharing.', href: '/web/' },
   { code: 'ASV', name: 'American Standard Version', date: '1901', description: 'A formal translation known for its close attention to the original languages.', href: '/asv/' },
 ];
 
-const upcoming: Version[] = [
-  { code: 'YLT', name: "Young's Literal Translation", date: '1898', description: 'A highly literal rendering that preserves many original-language constructions.' },
+const additional: Version[] = [
+  { code: 'YLT', name: "Young's Literal Translation", date: '1898', description: 'A highly literal rendering that preserves many original-language constructions.', href: '/ylt/' },
   { code: 'DBY', name: 'Darby Bible', date: '1890', description: "John Nelson Darby's translation with an emphasis on textual fidelity." },
   { code: 'WBT', name: "Webster's Bible", date: '1833', description: "Noah Webster's revision of the King James Version." },
-  { code: 'DRB', name: 'Douay–Rheims Bible', date: 'Historical edition', description: 'A traditional Catholic English Bible translated from the Latin Vulgate.' },
-  { code: 'GNV', name: 'Geneva Bible', date: '1599 edition', description: 'An influential English translation from before the King James Version.' },
-  { code: 'RV', name: 'English Revised Version', date: '1885', description: 'A nineteenth-century revision of the King James Version.' },
-  { code: 'BSB', name: 'Berean Standard Bible', date: 'Public domain since 2023', description: 'A contemporary translation released into the public domain.' },
+  { code: 'DRB', name: 'Douay–Rheims Bible (66-book selection)', date: '1899 edition', description: 'A traditional Catholic English Bible translated from the Latin Vulgate.', href: '/drb/' },
+  { code: 'GNV', name: 'Geneva Bible', date: '1599 edition', description: 'An influential English translation from before the King James Version.', href: '/gnv/' },
+  { code: 'RV', name: 'English Revised Version', date: '1885', description: 'A nineteenth-century revision of the King James Version.', href: '/rv/' },
+  { code: 'BSB', name: 'Berean Standard Bible', date: 'Public domain since 2023', description: 'A contemporary translation released into the public domain.', href: '/bsb/' },
 ];
 
 function VersionCard({ version }: { version: Version }) {
@@ -53,17 +53,9 @@ export function Versions() {
       </section>
       <section class="versions-section" aria-labelledby="versions-ready">
         <div class="versions-section-heading">
-          <div><h2 id="versions-ready">Bible Translations</h2><p>Explore our English Bible translations.</p></div>
-
+          <div><h2 id="versions-ready">Bible Translations</h2><p>Select a translation to open its own Bible reader and search.</p></div>
         </div>
-        <ul class="versions-grid">{available.map(version => <VersionCard key={version.code} version={version} />)}</ul>
-      </section>
-      <section class="versions-section" aria-labelledby="versions-upcoming">
-        <div class="versions-section-heading">
-          <div><h2 id="versions-upcoming">More Translations</h2><p>Public-domain editions for our growing Bible library.</p></div>
-
-        </div>
-        <ul class="versions-grid">{upcoming.map(version => <VersionCard key={version.code} version={version} />)}</ul>
+        <ul class="versions-grid">{[...classics, ...additional].map(version => <VersionCard key={version.code} version={version} />)}</ul>
       </section>
       <p class="versions-legal">Public-domain status may vary by country and by edition. We verify each edition and its source text before publication.</p>
       <Footer />
