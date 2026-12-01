@@ -84,6 +84,10 @@ jobs:
             assert.ok(redirects.includes('/' + id + '/:book/:chapter/ /' + id + '/index.html 200'), id + ' chapter rewrite');
             assert.ok(redirects.includes('/' + id + '/:book/ /' + id + '/index.html 200'), id + ' book rewrite');
           }
+          const ads = await readFile('dist/ads.txt', 'utf8');
+          const sourceAds = await readFile('ads.txt', 'utf8');
+          assert.equal(ads, sourceAds, 'published ads.txt must match AdSense declaration');
+          assert.equal(ads.trim(), 'google.com, pub-9953829264548745, DIRECT, f08c47fec0942fa0');
           const sitemap = await readFile('dist/sitemap.xml', 'utf8');
           const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
           assert.equal(locs.length, new Set(locs).size, 'unique sitemap URLs');

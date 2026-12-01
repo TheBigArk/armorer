@@ -1,4 +1,4 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const dist = resolve('dist');
@@ -20,7 +20,6 @@ async function countFiles(path) {
   }
   return total;
 }
-import { readFile } from 'node:fs/promises';
 import { SITE_ORIGIN, TRANSLATION_IDS, sitemapPaths, sitemapXml } from './sitemap-lib.mjs';
 
 async function readTranslationManifest(id) {
@@ -43,6 +42,15 @@ Allow: /
 Sitemap: ${SITE_ORIGIN}/sitemap.xml
 `, 'utf8');
 console.log(`Generated complete sitemap: ${urls.length} URLs across ${manifests.length} Bible editions.`);
+
+// The root ads.txt is required for AdSense verification. Keep it in the
+// final deployed output, independently of sitemap generation.
+const adsText = await readFile(resolve('ads.txt'), 'utf8');
+if (!/^google\.com, pub-\d+, DIRECT, [a-z0-9]+\s*$/m.test(adsText)) {
+  throw new Error('Invalid or missing AdSense ads.txt declaration');
+}
+await writeFile(resolve(dist, 'ads.txt'), adsText, 'utf8');
+console.log('Verified AdSense ads.txt included in Pages output.');
 
 const count = await countFiles(dist);
 if (count > 20000) throw new Error(`Cloudflare Pages limit exceeded: ${count} files (maximum 20000)`);
