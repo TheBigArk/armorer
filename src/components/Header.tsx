@@ -59,10 +59,26 @@ export function Header() {
 
   return (
     <header class="app-header">
-      <a href={withBase('/')} class="brand" aria-label={manifest.translation.siteName}>
-        <img src={logo} width="45" height="45" alt="" />
-        <span>{manifest.translation.siteName}</span>
-      </a>
+      <div class="brand-navigation">
+        <a href={withBase('/')} class="brand" aria-label={manifest.translation.siteName}>
+          <img src={logo} width="45" height="45" alt="" />
+          <span>{manifest.translation.siteName}</span>
+        </a>
+        {manifest.translation.id !== 'kjv' && (
+          <a
+            href="/"
+            class="main-site-link"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              window.location.assign('/');
+            }}
+          >
+            ← KJV / Main site
+          </a>
+        )}
+      </div>
       <div class="search-box">
         <label class="visually-hidden" for="search">Search or go to a scripture reference</label>
         <input
