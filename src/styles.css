@@ -150,8 +150,8 @@ input { -webkit-tap-highlight-color: transparent; }
 .brand img,
 .intro img { filter: var(--logo-filter); }
 
-.brand img { display: block; align-self: start; }
-.brand span { padding-inline: 1rem; }
+.brand img { display: block; align-self: center; object-fit: contain; }
+.brand span { padding-inline: 0.3rem 1rem; }
 
 .search-box { position: relative; }
 
@@ -216,7 +216,7 @@ input { -webkit-tap-highlight-color: transparent; }
   text-align: center;
 }
 
-.intro img { display: block; margin: 0 auto; }
+.intro img { display: block; margin: 0 auto; object-fit: contain; }
 .intro h1 { margin: 0 0 3rem; }
 .intro p { line-height: inherit; }
 
