@@ -36,7 +36,7 @@ export function Home() {
               <a href="/web/" onClick={(event) => openVersion(event, '/web/')}>World English Bible (WEB)</a>
             </li>
             <li>
-              <a href="/msb/" onClick={(event) => openVersion(event, '/msb/')}>Majority Standard Bible (MSB)</a>
+              <a href="/asv/" onClick={(event) => openVersion(event, '/asv/')}>American Standard Version (ASV)</a>
             </li>
             <li>
               <a href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>Other Versions</a>
