@@ -290,7 +290,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.origin !== self.location.origin ||
     !url.pathname.startsWith(BASE) ||
-    (BASE === '/' && (url.pathname.startsWith('/web/') || url.pathname.startsWith('/asv/') || url.pathname.startsWith('/msb/')))
+    (BASE === '/' && ['/web/', '/asv/', '/ylt/', '/dby/', '/wbt/', '/drb/', '/gnv/', '/rv/', '/bsb/', '/msb/'].some((prefix) => url.pathname.startsWith(prefix)))
   ) {
     return;
   }
