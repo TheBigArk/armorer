@@ -36,13 +36,16 @@ export default defineConfig(({ command }) => {
           enabled: prerenderEnabled,
           renderTarget: '#app',
           prerenderScript: resolve('src/main.tsx'),
-          additionalPrerenderRoutes: metadata?.books.flatMap((book: { slug: string; chapterCount: number }) => [
+          additionalPrerenderRoutes: [
+            ...(base === '/' ? ['/versions/'] : []),
+            ...(metadata?.books.flatMap((book: { slug: string; chapterCount: number }) => [
             `/${book.slug}/`,
             ...Array.from(
               { length: book.chapterCount },
               (_, index) => `/${book.slug}/${index + 1}/`
             )
-          ]),
+          ]) ?? [])
+          ],
           previewMiddlewareEnabled: false,
           previewMiddlewareFallback: '/404'
         }
