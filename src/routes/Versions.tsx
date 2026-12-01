@@ -35,7 +35,12 @@ function VersionCard({ version }: { version: Version }) {
       <h3>{version.name}</h3>
       <p class="version-date">{version.date}</p>
       <p class="version-description">{version.description}</p>
-      {version.href && <a class="version-open" href={version.href}>Read this version <span aria-hidden="true">→</span></a>}
+      {version.href && <a class="version-open" href={version.href} onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        window.location.assign(version.href!);
+      }}>Read this version <span aria-hidden="true">→</span></a>}
     </li>
   );
 }
