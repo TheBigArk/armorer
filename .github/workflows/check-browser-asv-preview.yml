@@ -1,0 +1,52 @@
+name: Browser-check ASV Preview
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-browser-asv-preview.yml'
+      - 'src/routes/Home.tsx'
+      - 'translations/asv.json'
+      - 'package.json'
+      - 'src/components/Header.tsx'
+      - 'scripts/build-service-worker.mjs'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - name: Check KJV to ASV to KJV and distinct Bible text
+        timeout-minutes: 4
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          const page = await browser.newPage();
+          const base = 'https://thefreeholybible-preview.thefreeholybible.pages.dev';
+          try {
+            await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:20000});
+            await page.getByRole('link',{name:'American Standard Version (ASV)'}).click({timeout:20000});
+            await page.waitForURL(base+'/asv/',{timeout:20000});
+            await page.getByText('Read the American Standard Version (ASV) online for free.').waitFor({timeout:20000});
+            console.log('ASV HOME loaded',page.url());
+            await page.getByRole('link',{name:'Genesis',exact:true}).click();
+            await page.waitForURL(base+'/asv/genesis/',{timeout:20000});
+            await page.getByRole('link',{name:'1',exact:true}).first().click();
+            await page.waitForURL(base+'/asv/genesis/1/',{timeout:20000});
+            await page.getByText('In the beginning God created the heavens and the earth.',{exact:false}).first().waitFor({timeout:30000});
+            console.log('ASV GENESIS displays ASV text, not KJV or WEB');
+            await page.getByRole('link',{name:'KJV / Main site'}).click();
+            await page.waitForURL(base+'/',{timeout:20000});
+            await page.getByRole('heading',{name:'Old Testament'}).waitFor({timeout:20000});
+            console.log('RETURN TO KJV successful');
+          } finally {await browser.close();}
+          JS
