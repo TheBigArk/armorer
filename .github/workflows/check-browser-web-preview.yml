@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/check-browser-web-preview.yml'
       - 'src/routes/Home.tsx'
+      - 'src/components/Header.tsx'
+      - 'src/styles.css'
   workflow_dispatch:
 jobs:
   browser:
@@ -48,5 +50,14 @@ jobs:
           await page.waitForLoadState('networkidle');
           console.log('GENESIS RESULT', page.url(), (await page.locator('body').innerText()).slice(0,190));
           if (!page.url().includes('/web/genesis/')) throw new Error('WEB chapter routing failed');
+          const backLink = page.getByRole('link', { name: 'KJV / Main site' });
+          if (await backLink.count() !== 1) throw new Error('WEB reader has no return link to KJV');
+          await backLink.click();
+          await page.waitForLoadState('networkidle');
+          console.log('RETURN RESULT', page.url(), JSON.stringify(await page.locator('h1').allTextContents()));
+          if (new URL(page.url()).pathname !== '/') throw new Error('KJV return link failed to open the original homepage');
+          const kjvTagline = 'Read the Bible online for free.';
+          if (!(await page.locator('body').innerText()).includes(kjvTagline)) throw new Error('The original KJV home was not loaded');
+          if (await page.getByRole('link', { name: 'KJV / Main site' }).count()) throw new Error('KJV header was modified by WEB-only navigation');
           await browser.close();
           JS
