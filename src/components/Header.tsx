@@ -78,7 +78,7 @@ export function Header() {
           All versions
         </a>
       </div>
-      <div class="search-box">
+      {location.path !== '/versions/' && <div class="search-box">
         <label class="visually-hidden" for="search">Search or go to a scripture reference</label>
         <input
           id="search"
@@ -93,7 +93,7 @@ export function Header() {
           }}
         />
         <button type="button" class="book-filter" onClick={addBookFilter} title="Add book filter">book:</button>
-      </div>
+      </div>}
     </header>
   );
 }
