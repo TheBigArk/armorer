@@ -18,7 +18,7 @@ const classics: Version[] = [
 
 const additional: Version[] = [
   { code: 'YLT', name: "Young's Literal Translation", date: '1898', description: 'A highly literal rendering that preserves many original-language constructions.', href: '/ylt/' },
-  { code: 'DBY', name: 'Darby Bible', date: '1890', description: "John Nelson Darby's translation with an emphasis on textual fidelity." },
+  { code: 'DBY', name: 'Darby Bible', date: '1890', description: "John Nelson Darby's translation with an emphasis on textual fidelity.", href: '/dby/' },
   { code: 'WBT', name: "Webster's Bible", date: '1833', description: "Noah Webster's revision of the King James Version.", href: '/wbt/' },
   { code: 'DRB', name: 'Douay–Rheims Bible (66-book selection)', date: '1899 edition', description: 'A traditional Catholic English Bible translated from the Latin Vulgate.', href: '/drb/' },
   { code: 'GNV', name: 'Geneva Bible', date: '1599 edition', description: 'An influential English translation from before the King James Version.', href: '/gnv/' },
