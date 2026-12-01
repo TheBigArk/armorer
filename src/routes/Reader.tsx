@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { useApp, useContentApp } from '../app-context';
@@ -45,6 +46,7 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
     const generation = navigationGeneration.current + 1;
     navigationGeneration.current = generation;
     let cancelled = false;
+
     async function initialize() {
       setLoading(true);
       setUnavailable(undefined);
@@ -53,39 +55,48 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
       setChapters(new Map());
       setMountedPaths([]);
       setActivePath(initialPath);
+
       const parsedFocus = parseFragment(window.location.pathname, window.location.hash, manifest);
+
       try {
         const loaded = parsedFocus
           ? await repository.getChapterRange(parsedFocus)
           : [await repository.getChapter(initialPath)];
+
         if (cancelled) return;
+
         const loadedMap = new Map(loaded.map((item) => [item.path, item]));
         const validFocus = parsedFocus && validateRange(parsedFocus, loadedMap) ? parsedFocus : undefined;
+
         setFocus(validFocus);
         setChapters(loadedMap);
         setMountedPaths(sortPaths(loadedMap.keys()));
         setLoading(false);
+
         requestAnimationFrame(() => requestAnimationFrame(() => {
           if (generation !== navigationGeneration.current) return;
+
           if (validFocus) {
             document.querySelector(`[data-chapter-path="${validFocus.path}"] [data-verse="${validFocus.start.verse}"]`)
               ?.scrollIntoView({ block: 'start' });
           } else {
             containerRef.current?.scrollTo({ top: 0 });
           }
-          const first = loaded[0];
+
           const last = loaded[loaded.length - 1];
-          void ensurePath(first.previousPath, { prepend: true, generation });
           void ensurePath(last.nextPath, { generation });
         }));
       } catch (error) {
         if (cancelled) return;
         setLoading(false);
+
         if (error instanceof PassageNotFoundError) setNotFound(true);
         else setUnavailable(error instanceof PassageUnavailableError ? error.paths : [initialPath]);
       }
     }
+
     void initialize();
+
     return () => {
       cancelled = true;
       if (navigationGeneration.current === generation) navigationGeneration.current += 1;
@@ -104,11 +115,14 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
   useLayoutEffect(() => {
     const snapshot = prependSnapshot.current;
     const container = containerRef.current;
+
     if (!snapshot || !container) return;
+
     const restore = () => {
       const anchor = container.querySelector<HTMLElement>(`[data-chapter-path="${snapshot.anchorPath}"]`);
       if (anchor) container.scrollTop += anchor.getBoundingClientRect().top - snapshot.top;
     };
+
     restore();
     requestAnimationFrame(restore);
     prependSnapshot.current = undefined;
@@ -120,10 +134,14 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
     generation?: number;
   } = {}) {
     if (!path) return;
+
     const { prepend = false, reportUnavailable = false } = options;
     const generation = options.generation ?? navigationGeneration.current;
+
     if (generation !== navigationGeneration.current) return;
+
     const container = containerRef.current;
+
     if (prepend && container) {
       const anchor = container.querySelector<HTMLElement>('[data-chapter-path]');
       if (anchor) prependSnapshot.current = {
@@ -131,20 +149,27 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
         top: anchor.getBoundingClientRect().top
       };
     }
+
     if (chapters.has(path)) {
       setMountedPaths((current) => sortPaths([...current, path]));
       return;
     }
+
     if (loadingPaths.current.get(path) === generation) return;
+
     loadingPaths.current.set(path, generation);
+
     try {
       const loaded = await repository.getChapter(path);
+
       if (generation !== navigationGeneration.current) return;
+
       setChapters((current) => {
         const next = new Map(current);
         next.set(path, loaded);
         return next;
       });
+
       setMountedPaths((current) => sortPaths([...current, path]));
     } catch (error) {
       if (reportUnavailable && generation === navigationGeneration.current) {
@@ -158,6 +183,7 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
   function updateSelectedPaths() {
     const selection = document.getSelection();
     const paths = new Set<string>();
+
     if (selection && !selection.isCollapsed) {
       document.querySelectorAll<HTMLElement>('[data-chapter-path]').forEach((element) => {
         for (let index = 0; index < selection.rangeCount; index += 1) {
@@ -165,42 +191,50 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
         }
       });
     }
+
     selectedPaths.current = paths;
   }
 
   useEffect(() => {
     const scripture = containerRef.current;
     if (!scripture) return;
+
     const beginSelection = (event: Event) => {
       if ((event.target as Element | null)?.closest?.('[data-scripture]')) {
         selectionExtending.current = true;
         copiedSelection.current = false;
       }
     };
+
     const finishSelection = () => {
       selectionExtending.current = false;
       updateSelectedPaths();
     };
+
     const selectionChanged = () => {
       updateSelectedPaths();
+
       if (document.getSelection()?.isCollapsed) {
         selectionExtending.current = false;
         copiedSelection.current = false;
         pruneMounted(activePath);
       }
     };
+
     const copied = () => {
       copiedSelection.current = true;
       selectionExtending.current = false;
       updateSelectedPaths();
       pruneMounted(activePath);
     };
+
     scripture.addEventListener('pointerdown', beginSelection);
     scripture.addEventListener('touchstart', beginSelection, { passive: true });
     window.addEventListener('pointerup', finishSelection);
     window.addEventListener('touchend', finishSelection, { passive: true });
     document.addEventListener('selectionchange', selectionChanged);
     document.addEventListener('armorer-copy-complete', copied);
+
     return () => {
       scripture.removeEventListener('pointerdown', beginSelection);
       scripture.removeEventListener('touchstart', beginSelection);
@@ -213,44 +247,60 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
 
   function pruneMounted(centerPath: string) {
     if (selectionExtending.current) return;
+
     const center = orderedPaths.indexOf(centerPath);
     if (center < 0) return;
+
     const keep = new Set(selectedPaths.current);
+
     for (let index = Math.max(0, center - WINDOW_RADIUS); index <= Math.min(orderedPaths.length - 1, center + WINDOW_RADIUS); index += 1) {
       keep.add(orderedPaths[index]);
     }
+
     if (focus) {
       const from = orderedPaths.indexOf(canonicalChapterPath(focus.start.bookSlug, focus.start.chapter));
       const to = orderedPaths.indexOf(canonicalChapterPath(focus.end.bookSlug, focus.end.chapter));
-      for (let index = Math.min(from, to); index <= Math.max(from, to); index += 1) keep.add(orderedPaths[index]);
+
+      for (let index = Math.min(from, to); index <= Math.max(from, to); index += 1) {
+        keep.add(orderedPaths[index]);
+      }
     }
+
     setMountedPaths((current) => {
       if (current.every((path) => keep.has(path))) return current;
+
       const container = containerRef.current;
       const firstKeptIndex = current.findIndex((path) => keep.has(path));
+
       if (container && firstKeptIndex > 0) {
         const anchor = container.querySelector<HTMLElement>(`[data-chapter-path="${current[firstKeptIndex]}"]`);
+
         if (anchor) prependSnapshot.current = {
           anchorPath: current[firstKeptIndex],
           top: anchor.getBoundingClientRect().top
         };
       }
+
       return current.filter((path) => keep.has(path));
     });
   }
 
   const onScroll = useCallback(() => {
     if (scrollFrame.current) return;
+
     scrollFrame.current = requestAnimationFrame(() => {
       scrollFrame.current = undefined;
+
       const container = containerRef.current;
       if (!container || mountedPaths.length === 0) return;
+
       if (container.scrollTop < container.clientHeight * 1.5) {
         void ensurePath(chapters.get(mountedPaths[0])?.previousPath ?? null, {
           prepend: true,
           reportUnavailable: true
         });
       }
+
       if (container.scrollHeight - container.scrollTop - container.clientHeight < container.clientHeight * 1.5) {
         void ensurePath(chapters.get(mountedPaths[mountedPaths.length - 1])?.nextPath ?? null, {
           reportUnavailable: true
@@ -260,15 +310,20 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
       const containerTop = container.getBoundingClientRect().top;
       const targetLine = containerTop + Math.min(180, container.clientHeight * 0.3);
       let nextActive = mountedPaths[0];
+
       for (const element of container.querySelectorAll<HTMLElement>('[data-chapter-path]')) {
         if (element.getBoundingClientRect().top <= targetLine) nextActive = element.dataset.chapterPath!;
         else break;
       }
+
       if (nextActive !== activePath) {
         setActivePath(nextActive);
+
         const nextChapter = chapters.get(nextActive);
         if (nextChapter) document.title = `${manifest.translation.siteName} | ${nextChapter.book.title} ${nextChapter.chapter}`;
+
         if (!focus) history.replaceState(history.state, '', withBase(nextActive));
+
         pruneMounted(nextActive);
       }
     });
@@ -281,8 +336,10 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
 
   function clearFocus(event: MouseEvent) {
     if (!focus) return;
+
     const target = event.target as Element;
     if (target.closest('.verse-focused, a, button, input, textarea, select')) return;
+
     const url = new URL(window.location.href);
     url.hash = '';
     history.replaceState(history.state, '', `${url.pathname}${url.search}`);
@@ -290,7 +347,9 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
   }
 
   if (loading) return <main class="reader-message" role="status">Loading passage…</main>;
+
   if (notFound) return <PassageNotFound path={initialPath} />;
+
   if (unavailable) {
     return <UnavailablePassage path={initialPath} fragment={window.location.hash} onRetry={() => {
       synchronizer.start();
@@ -310,6 +369,7 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
         const item = chapters.get(path);
         return item ? <Chapter key={path} chapter={item} focus={focus} /> : null;
       })}
+
       {chapters.get(mountedPaths[mountedPaths.length - 1])?.nextPath && (
         <div class="reader-end-space" aria-hidden="true" />
       )}
@@ -332,6 +392,7 @@ function Chapter({ chapter, focus }: { chapter: ChapterPackage; focus?: VerseRan
         <span aria-hidden="true"> ⟫ </span>
         <a href={withBase(chapter.path)}>Chapter {chapter.chapter}</a>
       </h2>
+
       <article>
         {chapter.verses.map((verse) => (
           <p
@@ -354,16 +415,20 @@ function UnavailablePassage({ path, fragment, onRetry }: { path: string; fragmen
   const book = manifest.books.find((candidate) => candidate.slug === match?.[1]);
   const fragmentMatch = fragment.match(/^#(\d+)(?:-(?:(\d+)_)?(\d+))?$/);
   let selection = '';
+
   if (fragmentMatch) {
     selection = `:${fragmentMatch[1]}`;
     if (fragmentMatch[3]) selection += fragmentMatch[2] ? `-${fragmentMatch[2]}:${fragmentMatch[3]}` : `-${fragmentMatch[3]}`;
   }
+
   const label = `${book?.title ?? 'Requested passage'} ${match?.[2] ?? ''}${selection}`;
+
   return (
     <main class="reader-message offline-error" role="alert">
       <div class="error-card">
         <h1>{label} is unavailable offline</h1>
         <p>This passage has not finished synchronizing on this device. Reconnect and retry, or open content that is already available.</p>
+
         <div class="error-actions">
           <button type="button" onClick={onRetry}>Retry</button>
           <a href={withBase('/available/')}>Available content</a>
