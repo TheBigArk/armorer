@@ -33,13 +33,13 @@ export function Home() {
             }}
           >
             <li>
-              <a href={withBase('/web/')}>World English Bible (WEB)</a>
+              <a href={'/web/'}>World English Bible (WEB)</a>
             </li>
             <li>
-              <a href={withBase('/msb/')}>Majority Standard Bible (MSB)</a>
+              <a href={'/msb/'}>Majority Standard Bible (MSB)</a>
             </li>
             <li>
-              <a href={withBase('/versions/')}>Other Versions</a>
+              <a href={'/versions/'}>Other Versions</a>
             </li>
           </ul>
         </nav>
