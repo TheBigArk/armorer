@@ -15,7 +15,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "build:kjv": "npm run prepare:data && node scripts/build-sitemap.mjs && vite build && npm run build:sw",
+    "build:kjv": "npm run prepare:data && vite build && npm run build:sw",
     "build:web": "ARMORER_TRANSLATION=translations/web.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/web.json vite build && ARMORER_SW_BASE=/web/ node scripts/build-service-worker.mjs",
     "build:asv": "ARMORER_TRANSLATION=translations/asv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/asv.json vite build && ARMORER_SW_BASE=/asv/ node scripts/build-service-worker.mjs",
     "build:ylt": "ARMORER_TRANSLATION=translations/ylt.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/ylt.json vite build && ARMORER_SW_BASE=/ylt/ node scripts/build-service-worker.mjs",

@@ -84,5 +84,21 @@ jobs:
             assert.ok(redirects.includes('/' + id + '/:book/:chapter/ /' + id + '/index.html 200'), id + ' chapter rewrite');
             assert.ok(redirects.includes('/' + id + '/:book/ /' + id + '/index.html 200'), id + ' book rewrite');
           }
-          console.log('Ten independently built Bible readers, catalog and Pages rewrites verified.');
+          const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+          const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+          assert.equal(locs.length, new Set(locs).size, 'unique sitemap URLs');
+          assert.ok(locs.length > 12000 && locs.length < 15000, 'expected all ten versions');
+          for (const path of ['/versions/', '/compare/', '/time-machine/', '/emotions/',
+            '/genesis/1/', '/web/genesis/1/', '/asv/john/3/',
+            '/ylt/john/3/', '/drb/psalms/23/', '/bsb/revelation/22/']) {
+            assert.ok(locs.includes('https://thefreeholybible.com' + path), 'sitemap missing ' + path);
+          }
+          const robots = await readFile('dist/robots.txt', 'utf8');
+          assert.match(robots, /Sitemap: https:\/\/thefreeholybible.com\/sitemap.xml/);
+          for (const id of ['kjv', 'web', 'asv', 'ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
+            const base = id === 'kjv' ? '/' : '/' + id + '/';
+            const expected = locs.filter(url => url.startsWith('https://thefreeholybible.com' + base));
+            assert.ok(expected.length > 1100, id + ' complete sitemap');
+          }
+          console.log('Ten Bible readers, complete sitemap, catalog and Pages rewrites verified.');
           JS
