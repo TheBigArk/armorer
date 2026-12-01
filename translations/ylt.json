@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "ylt",
+  "name": "Young's Literal Translation",
+  "shortName": "YLT",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the Young's Literal Translation online for free.",
+  "contentVersion": "ylt-ebible-2026-12.1",
+  "searchVersion": "ylt-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/ylt/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "Young's Literal Translation (1898), eBible.org engylt",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engylt_usfm.zip",
+    "edition": "engylt"
+  },
+  "canon": "./protestant-66.json"
+}
