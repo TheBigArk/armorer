@@ -5,6 +5,7 @@ on:
       - thefreeholybible-preview
     paths:
       - '.github/workflows/check-browser-web-preview.yml'
+      - 'src/routes/Home.tsx'
   workflow_dispatch:
 jobs:
   browser:
