@@ -10,14 +10,21 @@
     "start": "npm run dev",
     "build:app": "vite build",
     "build:sw": "node scripts/build-service-worker.mjs",
-    "build": "npm run build:kjv && npm run build:web && npm run build:asv",
+    "build": "npm run build:kjv && npm run build:web && npm run build:asv && npm run build:ylt && npm run build:dby && npm run build:wbt && npm run build:drb && npm run build:gnv && npm run build:rv && npm run build:bsb",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "build:kjv": "npm run prepare:data && node scripts/build-sitemap.mjs && vite build && npm run build:sw",
     "build:web": "ARMORER_TRANSLATION=translations/web.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/web.json vite build && ARMORER_SW_BASE=/web/ node scripts/build-service-worker.mjs",
-    "build:asv": "ARMORER_TRANSLATION=translations/asv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/asv.json vite build && ARMORER_SW_BASE=/asv/ node scripts/build-service-worker.mjs"
+    "build:asv": "ARMORER_TRANSLATION=translations/asv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/asv.json vite build && ARMORER_SW_BASE=/asv/ node scripts/build-service-worker.mjs",
+    "build:ylt": "ARMORER_TRANSLATION=translations/ylt.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/ylt.json vite build && ARMORER_SW_BASE=/ylt/ node scripts/build-service-worker.mjs",
+    "build:dby": "ARMORER_TRANSLATION=translations/dby.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/dby.json vite build && ARMORER_SW_BASE=/dby/ node scripts/build-service-worker.mjs",
+    "build:wbt": "ARMORER_TRANSLATION=translations/wbt.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/wbt.json vite build && ARMORER_SW_BASE=/wbt/ node scripts/build-service-worker.mjs",
+    "build:drb": "ARMORER_TRANSLATION=translations/drb.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/drb.json vite build && ARMORER_SW_BASE=/drb/ node scripts/build-service-worker.mjs",
+    "build:gnv": "ARMORER_TRANSLATION=translations/gnv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/gnv.json vite build && ARMORER_SW_BASE=/gnv/ node scripts/build-service-worker.mjs",
+    "build:rv": "ARMORER_TRANSLATION=translations/rv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/rv.json vite build && ARMORER_SW_BASE=/rv/ node scripts/build-service-worker.mjs",
+    "build:bsb": "ARMORER_TRANSLATION=translations/bsb.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/bsb.json vite build && ARMORER_SW_BASE=/bsb/ node scripts/build-service-worker.mjs"
   },
   "repository": {
     "type": "git",
