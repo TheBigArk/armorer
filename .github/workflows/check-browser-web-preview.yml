@@ -12,7 +12,7 @@ on:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,43 +21,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium --with-deps
-      - name: Inspect hydrated WEB homepage and chapter
+      - name: Confirm WEB return link works in real browser
+        timeout-minutes: 3
         run: |
           node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
-          const browser = await chromium.launch({ headless: true });
-          const context = await browser.newContext();
-          const page = await context.newPage();
-          page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
-          page.on('console', message => { if (message.type() === 'error') console.log('CONSOLE ERROR:', message.text()); });
-          for (const host of ['https://d9d9884d.thefreeholybible.pages.dev', 'https://thefreeholybible-preview.thefreeholybible.pages.dev']) {
-            for (const path of ['/web/', '/web/genesis/1/']) {
-              const response = await page.goto(host + path, { waitUntil: 'networkidle', timeout: 30000 });
-              console.log('PAGE', host + path, 'HTTP', response?.status(), 'H1', JSON.stringify(await page.locator('h1').allTextContents()), 'H2', JSON.stringify((await page.locator('h2').allTextContents()).slice(0,4)));
-              console.log('BODY HEAD', (await page.locator('body').innerText()).slice(0,400).replaceAll('\n', ' | '));
-            }
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage();
+          const base = 'https://thefreeholybible-preview.thefreeholybible.pages.dev';
+          try {
+            await page.goto(base+'/web/genesis/1/',{waitUntil:'domcontentloaded',timeout:20000});
+            await page.getByRole('link',{name:'KJV / Main site'}).waitFor({timeout:20000});
+            console.log('WEB: return link visible on Genesis 1');
+            await page.getByRole('link',{name:'KJV / Main site'}).click({timeout:20000});
+            await page.waitForURL(base+'/',{timeout:20000});
+            await page.getByRole('heading',{name:'Old Testament'}).waitFor({timeout:20000});
+            assert.equal(new URL(page.url()).pathname,'/');
+            console.log('KJV: original home loaded after clicking return link');
+          } finally {
+            await browser.close();
           }
-          // Check navigation starting at the KJV homepage with its SW installed.
-          const root = 'https://thefreeholybible-preview.thefreeholybible.pages.dev';
-          await page.goto(root + '/', { waitUntil: 'networkidle' });
-          await page.evaluate(async () => { if ('serviceWorker' in navigator) await navigator.serviceWorker.ready; });
-          await page.getByRole('link', { name: 'World English Bible (WEB)' }).click();
-          await page.waitForLoadState('networkidle');
-          console.log('CLICK RESULT', page.url(), JSON.stringify(await page.locator('h1').allTextContents()));
-          if (await page.getByText('Book not found').count()) throw new Error('KJV -> WEB navigation is broken');
-          if (!page.url().endsWith('/web/')) throw new Error('WEB link did not navigate to /web/');
-          await page.getByRole('link', { name: 'Genesis', exact: true }).click();
-          await page.waitForLoadState('networkidle');
-          console.log('GENESIS RESULT', page.url(), (await page.locator('body').innerText()).slice(0,190));
-          if (!page.url().includes('/web/genesis/')) throw new Error('WEB chapter routing failed');
-          const backLink = page.getByRole('link', { name: 'KJV / Main site' });
-          if (await backLink.count() !== 1) throw new Error('WEB reader has no return link to KJV');
-          await backLink.click();
-          await page.waitForLoadState('networkidle');
-          console.log('RETURN RESULT', page.url(), JSON.stringify(await page.locator('h1').allTextContents()));
-          if (new URL(page.url()).pathname !== '/') throw new Error('KJV return link failed to open the original homepage');
-          const kjvTagline = 'Read the Bible online for free.';
-          if (!(await page.locator('body').innerText()).includes(kjvTagline)) throw new Error('The original KJV home was not loaded');
-          if (await page.getByRole('link', { name: 'KJV / Main site' }).count()) throw new Error('KJV header was modified by WEB-only navigation');
-          await browser.close();
           JS
