@@ -62,7 +62,7 @@ jobs:
             assert.ok((await stat(`dist/${id}/sw.js`)).size > 0);
             const pointer = JSON.parse(await readFile(`dist/${id}/data/translation.json`, 'utf8'));
             assert.equal(pointer.translationId, id);
-            const manifest = JSON.parse(await readFile('dist/' + pointer.manifestUrl.replace(/^\\//, ''), 'utf8'));
+            const manifest = JSON.parse(await readFile('dist/' + pointer.manifestUrl.replace(/^[/]+/, ''), 'utf8'));
             assert.equal(manifest.books.length, 66, id + ' books');
             assert.equal(manifest.content.packageCount, 1189, id + ' chapters');
             assert.ok(manifest.search.documentCount > 30000, id + ' indexed verses');
