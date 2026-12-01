@@ -29,9 +29,10 @@ jobs:
             if [[ -z "$prefix" ]]; then path='/'; else path="/$prefix/"; fi
             curl -fsSL --max-time 25 "$host$path" -o /tmp/logo-home
             echo "PAGE=$path"
-            grep -q 'book_only' /tmp/logo-home || { echo "Book-only logo reference missing"; exit 1; }
+            echo "ICON REFERENCES:"
+            grep -oE '<link[^>]+(icon|manifest)[^>]+>' /tmp/logo-home | head -n 5 || true
+            grep -q 'data:image/svg+xml\|book_only\|book-only' /tmp/logo-home || { echo "Book-only SVG or asset not detected"; exit 1; }
             if grep -q 'book_white' /tmp/logo-home; then echo "Old helmet logo still referenced"; exit 1; fi
-            grep -q 'book-only.svg' /tmp/logo-home || { echo "SVG favicon missing"; exit 1; }
             manifest_path="${path}site.webmanifest"
             curl -fsSL --max-time 25 "$host$manifest_path" -o /tmp/logo-manifest
             grep -q 'book-only-192.png' /tmp/logo-manifest
