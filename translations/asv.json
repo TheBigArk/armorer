@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "asv",
+  "name": "American Standard Version (1901)",
+  "shortName": "ASV",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the American Standard Version (ASV) online for free.",
+  "contentVersion": "asv-1901-eng-asv.1",
+  "searchVersion": "asv-1901-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/asv/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "American Standard Version (1901), public-domain text supplied by eBible.org (eng-asv).",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/eng-asv_usfm.zip",
+    "edition": "eng-asv"
+  },
+  "canon": "./protestant-66.json"
+}
