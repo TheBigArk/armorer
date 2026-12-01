@@ -51,6 +51,7 @@ export default defineConfig(({ command }) => {
         name: 'armorer-translation-html',
         transformIndexHtml(html: string) {
           return html
+            .replaceAll('__ARMORER_BASE__', base)
             .replaceAll('__ARMORER_LANGUAGE__', htmlEscape(translation.language))
             .replaceAll('__ARMORER_DESCRIPTION__', htmlEscape(translation.tagline))
             .replaceAll('__ARMORER_SITE_NAME__', htmlEscape(translation.siteName));
