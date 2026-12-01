@@ -53,7 +53,7 @@ jobs:
           assert.equal(asvManifest.content.packageCount, 1189);
           assert.equal(Object.keys(asvManifest.content.packages).length, 1189);
           const versionsHtml = await readFile('dist/versions/index.html', 'utf8');
-          assert.match(versionsHtml, /Bible Versions/);
+          assert.match(versionsHtml, /Choose a Bible version/);
           for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
             const index = await readFile(`dist/${id}/index.html`, 'utf8');
             assert.match(index, /The Holy Bible/);
