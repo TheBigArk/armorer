@@ -31,10 +31,7 @@ function VersionCard({ version }: { version: Version }) {
     <li class="version-card">
       <div class="version-card-top">
         <span class="version-code">{version.code}</span>
-        <span class={version.href ? 'version-status version-live' : 'version-status'}>
-          {version.href ? 'Available to read' : 'Coming soon'}
-        </span>
-      </div>
+</div>
       <h3>{version.name}</h3>
       <p class="version-date">{version.date}</p>
       <p class="version-description">{version.description}</p>
@@ -52,23 +49,23 @@ export function Versions() {
         <img src={logo} width="160" height="70" alt="" />
         <p class="versions-eyebrow">Explore the Scriptures</p>
         <h1>Bible Versions</h1>
-        <p>Discover freely available Bible translations, from beloved historical editions to modern public-domain texts. Choose a version to read, or explore the translations we plan to add next.</p>
+        <p>Explore classic and modern public-domain Bible translations.</p>
       </section>
       <section class="versions-section" aria-labelledby="versions-ready">
         <div class="versions-section-heading">
-          <div><h2 id="versions-ready">Available to Read</h2><p>Open a complete Bible reader with its own search and chapters.</p></div>
-          <span class="versions-count">{available.length} versions</span>
+          <div><h2 id="versions-ready">Bible Translations</h2><p>Explore our English Bible translations.</p></div>
+
         </div>
         <ul class="versions-grid">{available.map(version => <VersionCard key={version.code} version={version} />)}</ul>
       </section>
       <section class="versions-section" aria-labelledby="versions-upcoming">
         <div class="versions-section-heading">
-          <div><h2 id="versions-upcoming">More Public-Domain Translations</h2><p>These will be added individually as their source texts are verified and prepared.</p></div>
-          <span class="versions-count">{upcoming.length} planned</span>
+          <div><h2 id="versions-upcoming">More Translations</h2><p>Public-domain editions for our growing Bible library.</p></div>
+
         </div>
         <ul class="versions-grid">{upcoming.map(version => <VersionCard key={version.code} version={version} />)}</ul>
       </section>
-      <p class="versions-legal">Public-domain status may vary by country and by edition. Each text will be checked before publication; “Coming soon” does not mean that the text has been uploaded.</p>
+      <p class="versions-legal">Public-domain status may vary by country and by edition. We verify each edition and its source text before publication.</p>
       <Footer />
     </main>
   );
