@@ -10,13 +10,14 @@
     "start": "npm run dev",
     "build:app": "vite build",
     "build:sw": "node scripts/build-service-worker.mjs",
-    "build": "npm run build:kjv && npm run build:web",
+    "build": "npm run build:kjv && npm run build:web && npm run build:asv",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "build:kjv": "npm run prepare:data && node scripts/build-sitemap.mjs && vite build && npm run build:sw",
-    "build:web": "ARMORER_TRANSLATION=translations/web.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/web.json vite build && ARMORER_SW_BASE=/web/ node scripts/build-service-worker.mjs"
+    "build:web": "ARMORER_TRANSLATION=translations/web.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/web.json vite build && ARMORER_SW_BASE=/web/ node scripts/build-service-worker.mjs",
+    "build:asv": "ARMORER_TRANSLATION=translations/asv.json node scripts/build-translation.mjs && ARMORER_TRANSLATION=translations/asv.json vite build && ARMORER_SW_BASE=/asv/ node scripts/build-service-worker.mjs"
   },
   "repository": {
     "type": "git",
