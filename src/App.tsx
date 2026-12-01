@@ -50,9 +50,9 @@ function AppLayout() {
             <Route path={`${routeBase}/`} component={Home} />
             <Route path={`${routeBase}/available/`} component={AvailableRoute} />
             <Route path={`${routeBase}/versions/`} component={Versions} />
-            {manifest.translation.id === 'kjv' && <Route path="/compare/" component={Compare} />}
-            {manifest.translation.id === 'kjv' && <Route path="/time-machine/" component={TimeMachine} />}
-            {manifest.translation.id === 'kjv' && <Route path="/emotions/" component={Emotions} />}
+            <Route path="/compare/" component={Compare} />
+            <Route path="/time-machine/" component={TimeMachine} />
+            <Route path="/emotions/" component={Emotions} />
             <Route path={`${routeBase}/:book/:chapter/`} component={ReaderRoute} />
             <Route path={`${routeBase}/:book/`} component={Book} />
             <Route default component={NotFound} />
