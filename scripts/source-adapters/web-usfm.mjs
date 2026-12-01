@@ -96,7 +96,9 @@ function parseUsfmBook(usfm, allowedBooks) {
   const flush = () => {
     if (!current) return;
     const text = removeUsfmMarkup(current.parts.join(' '));
-    if (!text) throw new Error('Empty WEB verse: ' + bookId + ' ' + current.chapter + ':' + current.number);
+    // Some WEB chapters retain an unnumbered/omitted verse marker (e.g. Luke 17:36).
+    // Do not invent text or make a chapter fail for an intentionally empty verse.
+    if (!text) { current = null; return; }
     verses.push({ bookId, chapter: current.chapter, number: current.number, html: escapeHtml(text), text });
     current = null;
   };
