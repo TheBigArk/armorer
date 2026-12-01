@@ -275,7 +275,7 @@ self.addEventListener('message', (event) => {
     await Promise.all(
       keys
         .filter((key) =>
-          key.startsWith('armorer-app-') && key !== CACHE_NAME
+          key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME
         )
         .map((key) => caches.delete(key))
     );
