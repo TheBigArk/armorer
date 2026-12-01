@@ -1,0 +1,38 @@
+name: Browser-check WEB Preview
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-browser-web-preview.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - name: Inspect hydrated WEB homepage and chapter
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext();
+          const page = await context.newPage();
+          page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
+          page.on('console', message => { if (message.type() === 'error') console.log('CONSOLE ERROR:', message.text()); });
+          for (const host of ['https://d9d9884d.thefreeholybible.pages.dev', 'https://thefreeholybible-preview.thefreeholybible.pages.dev']) {
+            for (const path of ['/web/', '/web/genesis/1/']) {
+              const response = await page.goto(host + path, { waitUntil: 'networkidle', timeout: 30000 });
+              console.log('PAGE', host + path, 'HTTP', response?.status(), 'H1', JSON.stringify(await page.locator('h1').allTextContents()), 'H2', JSON.stringify((await page.locator('h2').allTextContents()).slice(0,4)));
+              console.log('BODY HEAD', (await page.locator('body').innerText()).slice(0,400).replaceAll('\n', ' | '));
+            }
+          }
+          await browser.close();
+          JS
