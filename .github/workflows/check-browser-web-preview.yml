@@ -32,9 +32,9 @@ jobs:
           const base = 'https://thefreeholybible-preview.thefreeholybible.pages.dev';
           try {
             await page.goto(base+'/web/genesis/1/',{waitUntil:'domcontentloaded',timeout:20000});
-            await page.getByRole('link',{name:'KJV / Main site'}).waitFor({timeout:20000});
+            await page.getByRole('link',{name:'Main home'}).waitFor({timeout:20000});
             console.log('WEB: return link visible on Genesis 1');
-            await page.getByRole('link',{name:'KJV / Main site'}).click({timeout:20000});
+            await page.getByRole('link',{name:'Main home'}).click({timeout:20000});
             await page.waitForURL(base+'/',{timeout:20000});
             await page.getByRole('heading',{name:'Old Testament'}).waitFor({timeout:20000});
             assert.equal(new URL(page.url()).pathname,'/');
