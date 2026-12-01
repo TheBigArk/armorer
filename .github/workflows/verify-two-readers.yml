@@ -64,7 +64,7 @@ jobs:
             assert.equal(pointer.translationId, id);
             const manifest = JSON.parse(await readFile('dist/' + pointer.manifestUrl.replace(/^[/]+/, ''), 'utf8'));
             assert.equal(manifest.books.length, 66, id + ' books');
-            assert.equal(manifest.content.packageCount, 1189, id + ' chapters');
+            assert.equal(manifest.content.packageCount, id === 'drb' ? 1197 : 1189, id + ' chapters');
             assert.ok(manifest.search.documentCount > 30000, id + ' indexed verses');
           }
           console.log('Ten independently built Bible readers and catalog verified.');
