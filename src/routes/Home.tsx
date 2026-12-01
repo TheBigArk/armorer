@@ -3,7 +3,7 @@ import { useApp } from '../app-context';
 import { Footer } from '../components/Footer';
 import { useDocumentTitle } from '../lib/document-title';
 import { withBase } from '../lib/urls';
-import logo from '../img/book_white.png';
+import logo from '../img/book_only.svg';
 
 export function Home() {
   const { manifest } = useApp();
@@ -15,7 +15,7 @@ export function Home() {
   return (
     <main class="page home-page">
       <section class="intro">
-        <img src={logo} width="100" height="100" alt="" />
+        <img src={logo} width="200" height="85" alt="" />
         <h1>{manifest.translation.siteName}</h1>
         <p>{manifest.translation.tagline}</p>
 
