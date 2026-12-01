@@ -1,4 +1,4 @@
-name: Verify KJV WEB ASV preview build
+name: Verify ten Bible readers preview build
 on:
   push:
     branches:
@@ -52,5 +52,20 @@ jobs:
           assert.equal(asvManifest.books.length, 66);
           assert.equal(asvManifest.content.packageCount, 1189);
           assert.equal(Object.keys(asvManifest.content.packages).length, 1189);
-          console.log('All three Bible readers built: KJV, WEB, ASV. ASV 66 books and 1189 chapters verified.');
+          const versionsHtml = await readFile('dist/versions/index.html', 'utf8');
+          assert.match(versionsHtml, /Bible Versions/);
+          for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
+            const index = await readFile(`dist/${id}/index.html`, 'utf8');
+            const chapter = await readFile(`dist/${id}/genesis/1/index.html`, 'utf8');
+            assert.match(index, /The Holy Bible/);
+            assert.match(chapter, /Genesis/);
+            assert.ok((await stat(`dist/${id}/sw.js`)).size > 0);
+            const pointer = JSON.parse(await readFile(`dist/${id}/data/translation.json`, 'utf8'));
+            assert.equal(pointer.translationId, id);
+            const manifest = JSON.parse(await readFile('dist/' + pointer.manifestUrl.replace(/^\\//, ''), 'utf8'));
+            assert.equal(manifest.books.length, 66, id + ' books');
+            assert.equal(manifest.content.packageCount, 1189, id + ' chapters');
+            assert.ok(manifest.search.documentCount > 30000, id + ' indexed verses');
+          }
+          console.log('Ten independently built Bible readers and catalog verified.');
           JS
