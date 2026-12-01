@@ -11,7 +11,11 @@ const config = JSON.parse(await readFile(configPath, 'utf8'));
 const canonPath = resolve(dirname(configPath), config.canon);
 const canon = JSON.parse(await readFile(canonPath, 'utf8'));
 const output = resolve(root, 'public');
-const dataOutput = resolve(output, 'data');
+const baseWithLeadingSlash = config.baseUrl.startsWith('/') ? config.baseUrl : `/${config.baseUrl}`;
+const basePath = baseWithLeadingSlash.endsWith('/') ? baseWithLeadingSlash : `${baseWithLeadingSlash}/`;
+const translationOutput = basePath === '/' ? output : resolve(output, basePath.slice(1));
+const dataOutput = resolve(translationOutput, 'data');
+const iconsOutput = resolve(translationOutput, 'icons');
 
 const requiredConfigFields = [
   'id', 'name', 'shortName', 'siteName', 'tagline', 'contentVersion', 'searchVersion',
@@ -46,8 +50,6 @@ const sourceVerses = await adapter.loadTranslationSource({
 });
 if (!Array.isArray(sourceVerses)) throw new Error('Translation source adapter must return an array of verses');
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
-const baseWithLeadingSlash = config.baseUrl.startsWith('/') ? config.baseUrl : `/${config.baseUrl}`;
-const basePath = baseWithLeadingSlash.endsWith('/') ? baseWithLeadingSlash : `${baseWithLeadingSlash}/`;
 const assetUrl = (path) => `${basePath}${path}`.replace(/\/+/g, '/');
 
 const byBook = new Map(canon.books.map((book) => [book.id, new Map()]));
@@ -67,12 +69,14 @@ for (const verse of sourceVerses) {
 }
 
 await rm(dataOutput, { recursive: true, force: true });
-await rm(resolve(output, 'icons'), { recursive: true, force: true });
+await rm(iconsOutput, { recursive: true, force: true });
 await mkdir(resolve(dataOutput, 'chapters'), { recursive: true });
 await mkdir(resolve(dataOutput, 'search'), { recursive: true });
-await mkdir(resolve(output, 'icons'), { recursive: true });
-if (config.cname) await writeFile(resolve(output, 'CNAME'), `${config.cname}\n`);
-else await rm(resolve(output, 'CNAME'), { force: true });
+await mkdir(iconsOutput, { recursive: true });
+if (basePath === '/') {
+  if (config.cname) await writeFile(resolve(output, 'CNAME'), `${config.cname}\n`);
+  else await rm(resolve(output, 'CNAME'), { force: true });
+}
 
 const orderedChapters = [];
 for (const book of canon.books) {
@@ -206,11 +210,11 @@ const manifestIcons = [];
 for (const [sourceName, outputName, sizes] of iconSources) {
   const bytes = await readFile(resolve(root, 'src/favicon', sourceName));
   const hashedName = outputName.replace('.png', `.${sha256(bytes).slice(0, 12)}.png`);
-  await writeFile(resolve(output, 'icons', hashedName), bytes);
+  await writeFile(resolve(iconsOutput, hashedName), bytes);
   manifestIcons.push({ src: assetUrl(`icons/${hashedName}`), sizes, type: 'image/png', purpose: 'any maskable' });
 }
 
-await writeFile(resolve(output, 'site.webmanifest'), JSON.stringify({
+await writeFile(resolve(translationOutput, 'site.webmanifest'), JSON.stringify({
   id: basePath,
   name: `${config.siteName} — ${config.name}`,
   short_name: config.siteName,
