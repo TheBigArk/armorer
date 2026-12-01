@@ -15,9 +15,8 @@ const htmlEscape = (value: string) => value
   .replaceAll('>', '&gt;');
 
 function readGeneratedMetadata() {
-  const pointer = JSON.parse(readFileSync(resolve('public/data/translation.json'), 'utf8'));
+  const pointer = JSON.parse(readFileSync(resolve('public', base.slice(1), 'data/translation.json'), 'utf8'));
   let manifestPath = pointer.manifestUrl as string;
-  if (base !== '/' && manifestPath.startsWith(base)) manifestPath = manifestPath.slice(base.length);
   const manifest = JSON.parse(readFileSync(resolve('public', manifestPath.replace(/^\//, '')), 'utf8'));
   return { translation: manifest.translation, books: manifest.books };
 }
@@ -27,6 +26,7 @@ export default defineConfig(({ command }) => {
   const metadata = prerenderEnabled ? readGeneratedMetadata() : undefined;
   return {
     base,
+    publicDir: base === '/' ? 'public' : resolve('public', base.slice(1)),
     define: {
       __ARMORER_PRERENDER_METADATA__: JSON.stringify(metadata ?? null)
     },
@@ -78,6 +78,8 @@ export default defineConfig(({ command }) => {
       }
     ],
     build: {
+      outDir: base === '/' ? 'dist' : resolve('dist', base.slice(1)),
+      emptyOutDir: true,
       manifest: true,
       target: ['es2022', 'chrome122', 'edge122', 'firefox128', 'safari18', 'ios18'],
       rollupOptions: {
