@@ -90,10 +90,23 @@ for (const book of canon.books) {
   }
   book.chapterCount = chapterCount;
   for (const chapter of chapterNumbers) {
-    const verses = chapters.get(chapter).sort((a, b) => a.number - b.number);
-    if (verses.length === 0 || verses.some((verse, index) => verse.number < 1 || (index > 0 && verse.number <= verses[index - 1].number))) {
+    const rawVerses = chapters.get(chapter).sort((a, b) => a.number - b.number);
+    if (rawVerses.length === 0 || rawVerses.some((verse) => verse.number < 1)) {
       throw new Error(`Translation source verse numbering is invalid for ${book.title} ${chapter}`);
     }
+    // Some historical USFM editions contain more than one fragment with the
+    // same verse marker. Preserve both fragments under one verse number.
+    const combined = new Map();
+    for (const verse of rawVerses) {
+      const earlier = combined.get(verse.number);
+      if (!earlier) {
+        combined.set(verse.number, { ...verse });
+      } else if (earlier.text !== verse.text) {
+        earlier.text += ' ' + verse.text;
+        earlier.html += ' ' + verse.html;
+      }
+    }
+    const verses = [...combined.values()];
     orderedChapters.push({ book, chapter, verses });
   }
 }
