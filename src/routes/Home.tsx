@@ -33,13 +33,13 @@ export function Home() {
             }}
           >
             <li>
-              <a href={'/web/'}>World English Bible (WEB)</a>
+              <a href="/web/" onClick={(event) => openVersion(event, '/web/')}>World English Bible (WEB)</a>
             </li>
             <li>
-              <a href={'/msb/'}>Majority Standard Bible (MSB)</a>
+              <a href="/msb/" onClick={(event) => openVersion(event, '/msb/')}>Majority Standard Bible (MSB)</a>
             </li>
             <li>
-              <a href={'/versions/'}>Other Versions</a>
+              <a href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>Other Versions</a>
             </li>
           </ul>
         </nav>
@@ -76,4 +76,13 @@ function TableOfContents({
       </ul>
     </section>
   );
+}
+
+// Bible versions have independent HTML bundles and service workers.
+// Force a real navigation instead of the KJV single-page router intercepting the link.
+function openVersion(event: MouseEvent, path: string) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  window.location.assign(path);
 }
