@@ -1,0 +1,43 @@
+name: Verify KJV and WEB preview build
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'src/**'
+      - 'scripts/**'
+      - 'translations/**'
+      - '.github/workflows/verify-two-readers.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Confirm independent KJV and WEB HTML
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile, stat } from 'node:fs/promises';
+          const kjv = await readFile('dist/index.html', 'utf8');
+          const web = await readFile('dist/web/index.html', 'utf8');
+          const webGenesis = await readFile('dist/web/genesis/1/index.html', 'utf8');
+          assert.match(kjv, /The Holy Bible/);
+          assert.match(web, /World English Bible/);
+          assert.match(webGenesis, /Genesis/);
+          assert.doesNotMatch(web, /Book not found/);
+          assert.ok((await stat('dist/web/data/translation.json')).size > 0);
+          assert.ok((await stat('dist/web/sw.js')).size > 0);
+          assert.ok((await stat('dist/sw.js')).size > 0);
+          console.log('Both Bible readers built successfully');
+          JS
