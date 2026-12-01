@@ -94,6 +94,12 @@ export function Header() {
         />
         <button type="button" class="book-filter" onClick={addBookFilter} title="Add book filter">book:</button>
       </div>}
+      {location.path !== '/versions/' && (
+        <div class="reading-version-banner" role="status">
+          <span>You're reading:</span>
+          <strong>{manifest.translation.name} ({manifest.translation.shortName})</strong>
+        </div>
+      )}
     </header>
   );
 }

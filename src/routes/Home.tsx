@@ -20,7 +20,10 @@ export function Home() {
         <p>{manifest.translation.tagline}</p>
 
         <nav class="home-version-navigation" aria-label="Bible translations">
-          <a class="home-versions-link" href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>Browse all Bible versions →</a>
+          <a class="home-versions-link" href="/" onClick={(event) => openVersion(event, '/')}>King James Version (KJV)</a>
+          <a class="home-versions-link" href="/web/" onClick={(event) => openVersion(event, '/web/')}>World English Bible (WEB)</a>
+          <a class="home-versions-link" href="/asv/" onClick={(event) => openVersion(event, '/asv/')}>American Standard Version (ASV)</a>
+          <a class="home-versions-link home-versions-all" href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>All Bible versions →</a>
         </nav>
       </section>
 
