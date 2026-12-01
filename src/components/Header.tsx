@@ -64,6 +64,20 @@ export function Header() {
           <img src={logo} width="86" height="45" alt="" />
           <span>{manifest.translation.siteName}</span>
         </a>
+        {manifest.translation.id !== 'kjv' && (
+          <a
+            href="/"
+            class="main-site-link"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              window.location.assign('/');
+            }}
+          >
+            Main home
+          </a>
+        )}
         <a
           href="/versions/"
           class="main-site-link"
