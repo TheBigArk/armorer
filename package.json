@@ -10,7 +10,7 @@
     "start": "npm run dev",
     "build:app": "vite build",
     "build:sw": "node scripts/build-service-worker.mjs",
-    "build": "npm run build:kjv && npm run build:web && npm run build:asv && npm run build:ylt && npm run build:dby && npm run build:wbt && npm run build:drb && npm run build:gnv && npm run build:rv && npm run build:bsb",
+    "build": "npm run build:kjv && npm run build:web && npm run build:asv && npm run build:ylt && npm run build:dby && npm run build:wbt && npm run build:drb && npm run build:gnv && npm run build:rv && npm run build:bsb && node scripts/finalize-pages.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
