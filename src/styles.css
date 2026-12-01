@@ -128,6 +128,25 @@ input { -webkit-tap-highlight-color: transparent; }
   color: var(--navigation-text);
 }
 
+.brand-navigation {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.main-site-link {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.3rem;
+  color: var(--navigation-text);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 .brand img,
 .intro img { filter: var(--logo-filter); }
 
@@ -457,6 +476,8 @@ hr {
 
 @media (max-width: 575.98px) {
   .brand span { display: none; }
+  .brand { padding-inline: 0.1rem; }
+  .main-site-link { font-size: 0.55rem; padding-inline: 0.25rem; }
 }
 
 @media (max-width: 620px) {
