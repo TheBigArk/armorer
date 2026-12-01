@@ -565,3 +565,7 @@ hr {
   .version-info strong { font-size: .73rem; }
   .version-info > span { font-size: .57rem; }
 }
+
+.home-version-navigation { display: flex; justify-content: center; margin: 1.25rem 0 0; }
+.home-versions-link { display: inline-block; border: 1px solid var(--control-border); border-radius: .4rem; padding: .55rem 1rem; color: var(--navigation-text); font-size: .75rem; background: var(--surface); }
+.home-versions-link:hover { background: var(--surface-strong); text-decoration: none; }
