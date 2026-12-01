@@ -1,12 +1,13 @@
 
 import { useApp } from '../app-context';
 import { Footer } from '../components/Footer';
+import { VerseOfTheDay } from '../components/VerseOfTheDay';
 import { useDocumentTitle } from '../lib/document-title';
 import { withBase } from '../lib/urls';
 import logo from '../img/book_only.svg';
 
 export function Home() {
-  const { manifest } = useApp();
+  const { manifest, ready } = useApp();
   const oldBooks = manifest.books.filter((book) => book.testament === 'old');
   const newBooks = manifest.books.filter((book) => book.testament === 'new');
 
@@ -26,6 +27,8 @@ export function Home() {
           <a class="home-versions-link home-versions-all" href="/versions/" onClick={(event) => openVersion(event, '/versions/')}>All Bible versions →</a>
         </nav>
       </section>
+
+      {manifest.translation.id === 'kjv' && ready && <VerseOfTheDay />}
 
       <hr />
 

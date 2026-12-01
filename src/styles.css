@@ -591,3 +591,27 @@ hr {
   .reading-version-banner { padding-inline: .35rem; font-size: .58rem; }
   .reading-version-banner strong { font-size: .63rem; }
 }
+
+
+/* Homepage verse of the day: sourced from the validated KJV chapter packages. */
+.daily-verse {
+  max-width: 760px;
+  margin: 0 auto 2.25rem;
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  border: 1px solid var(--control-border);
+  border-radius: .45rem;
+  background: var(--surface);
+  text-align: left;
+}
+.daily-verse-topline { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem .8rem; }
+.daily-verse-topline h2 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+.daily-verse-date { color: var(--muted); font-size: .64rem; }
+.daily-verse-theme { margin: .5rem 0 1rem; color: var(--muted); font-size: .66rem; letter-spacing: .04em; }
+.daily-verse-quote { margin: 0 0 .85rem; padding: 0; border: 0; font-size: clamp(.95rem, 2.2vw, 1.16rem); line-height: 1.75; color: var(--heading); font-style: italic; }
+.daily-verse-reference { display: inline-block; font-size: .73rem; font-weight: 700; }
+.daily-verse-actions { display: flex; flex-wrap: wrap; gap: .7rem 1rem; align-items: center; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+.daily-verse-actions a, .daily-verse-actions button { padding: .3rem .6rem; font-size: .68rem; border: 1px solid var(--control-border); border-radius: .3rem; background: var(--background); color: var(--navigation-text); cursor: pointer; }
+.daily-verse-actions a:hover, .daily-verse-actions button:hover { background: var(--surface-strong); text-decoration: none; }
+.daily-verse-loading { margin: .8rem 0 0; color: var(--muted); font-size: .72rem; }
+.daily-verse-loading button { border: 0; background: none; color: var(--link); padding: 0; cursor: pointer; text-decoration: underline; font-size: inherit; }
+@media (max-width: 575px) { .daily-verse { margin-bottom: 1.5rem; } .daily-verse-quote { line-height: 1.65; } }
