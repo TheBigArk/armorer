@@ -20,6 +20,14 @@ describe('homepage discovery layout', () => {
       expect(home).toContain(`href="${path}"`);
     }
   });
+  it('uses a responsive equal-width book grid without affecting chapter navigation', () => {
+    expect(css).toContain('.home-page .book-toc {');
+    expect(css).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
+    expect(css).toContain('grid-template-columns: repeat(5, minmax(0, 1fr))');
+    expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
+    expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(css).toContain('.home-page .book-toc a');
+  });
   it('limits verse text to at most two lines', () => {
     expect(css).toContain('-webkit-line-clamp: 2;');
     expect(verse).toContain('daily-verse-compact');
