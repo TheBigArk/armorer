@@ -38,7 +38,7 @@ export default defineConfig(({ command }) => {
           prerenderScript: resolve('src/main.tsx'),
           additionalPrerenderRoutes: [
             ...(base === '/' ? ['/versions/'] : []),
-            ...(metadata?.books.flatMap((book: { slug: string; chapterCount: number }) => [
+            ...((['/', '/web/', '/asv/'].includes(base) ? metadata?.books : [])?.flatMap((book: { slug: string; chapterCount: number }) => [
             `/${book.slug}/`,
             ...Array.from(
               { length: book.chapterCount },
