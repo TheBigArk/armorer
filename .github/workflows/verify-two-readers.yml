@@ -1,4 +1,4 @@
-name: Verify KJV and WEB preview build
+name: Verify KJV WEB ASV preview build
 on:
   push:
     branches:
@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - name: Confirm independent KJV and WEB HTML
+      - name: Confirm independent KJV WEB and ASV HTML
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -39,5 +39,18 @@ jobs:
           assert.ok((await stat('dist/web/data/translation.json')).size > 0);
           assert.ok((await stat('dist/web/sw.js')).size > 0);
           assert.ok((await stat('dist/sw.js')).size > 0);
-          console.log('Both Bible readers built successfully');
+          const asv = await readFile('dist/asv/index.html', 'utf8');
+          const asvGenesis = await readFile('dist/asv/genesis/1/index.html', 'utf8');
+          assert.match(asv, /American Standard Version/);
+          assert.match(asvGenesis, /Genesis/);
+          assert.doesNotMatch(asv, /Book not found/);
+          assert.ok((await stat('dist/asv/data/translation.json')).size > 0);
+          assert.ok((await stat('dist/asv/sw.js')).size > 0);
+          const asvPointer = JSON.parse(await readFile('dist/asv/data/translation.json', 'utf8'));
+          assert.equal(asvPointer.translationId, 'asv');
+          const asvManifest = JSON.parse(await readFile('dist/' + asvPointer.manifestUrl.replace(/^\//, ''), 'utf8'));
+          assert.equal(asvManifest.books.length, 66);
+          assert.equal(asvManifest.content.packageCount, 1189);
+          assert.equal(Object.keys(asvManifest.content.packages).length, 1189);
+          console.log('All three Bible readers built: KJV, WEB, ASV. ASV 66 books and 1189 chapters verified.');
           JS
