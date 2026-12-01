@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { versions } from './explore-versions';
+import { cleanVerseText } from './clean-verse-text';
 
 type VerseResult = { status: 'loading' | 'ready' | 'missing' | 'error'; text?: string };
 
@@ -34,7 +35,7 @@ export function fetchVerse(id: string, slug: string, chapter: number, verse: num
       return fetch(file.url).then(async response => {
         if (!response.ok) throw new Error('Chapter data unavailable');
         const chapterData = await response.json() as { verses: { number: number; text: string }[] };
-        return chapterData.verses.find(item => item.number === verse)?.text ?? null;
+        return cleanVerseText(chapterData.verses.find(item => item.number === verse)?.text ?? '') || null;
       });
     });
     verses.set(key, promise);

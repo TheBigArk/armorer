@@ -72,8 +72,11 @@ function extractZipTextFiles(bytes) {
   return files;
 }
 
-function removeUsfmMarkup(raw) {
+export function removeUsfmMarkup(raw) {
   return raw
+    .replace(/\|(?:strong|lemma|morph|x-[a-z0-9_-]+)="[^"]*"/gi, '')
+    .replace(/\\\+?w\*/g, '')
+    .replace(/\+w\*/g, '')
     .replace(/\\(?:f|fe|x)\b[\s\S]*?\\(?:f|fe|x)\*/g, ' ')
     .replace(/\\(?:fig)\b[\s\S]*?\\fig\*/g, ' ')
     .replace(/\\w\s+([^|\\]+)\|[^\\]*?\\w\*/g, '$1')

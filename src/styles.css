@@ -685,3 +685,26 @@ hr {
 .explore-emotion-results li + li { border-top: 1px solid var(--control-border); }
 .explore-emotion-results li a { display: flex; justify-content: space-between; padding: .55rem .1rem; font-size: .8rem; }
 @media(max-width:620px) { .explore-columns { grid-template-columns: 1fr; } }
+
+/* Emotion discovery: a single readable passage, not a sparse list of links. */
+.explore-page .explore-emotion-results { width: 100%; max-width: 760px; margin: 0 auto; padding: 1rem; text-align: left; }
+.explore-page .emotion-result-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.explore-page .emotion-result-intro h2 { margin: 0 0 .25rem; text-align: left; font-size: 1.15rem; }
+.explore-page .emotion-result-intro p { margin: 0; font-size: .73rem; line-height: 1.5; color: var(--muted); }
+.emotion-progress { flex: 0 0 auto; color: var(--muted); font-size: .65rem; padding-top: .2rem; }
+.emotion-verse-card { padding: .95rem 1rem; border: 1px solid var(--control-border); border-radius: .4rem; background: var(--surface); }
+.emotion-verse-heading { display: flex; gap: .5rem; justify-content: space-between; align-items: baseline; }
+.emotion-verse-heading h3 { margin: 0; font-size: .9rem; font-weight: 700; }
+.emotion-verse-heading span { font-size: .65rem; color: var(--muted); }
+.explore-page .emotion-verse-text { margin: 1rem 0; border: 0; padding: 0; font-size: .9rem; line-height: 1.8; text-align: left; }
+.explore-page .emotion-verse-feedback { margin: 1rem 0; font-size: .75rem; color: var(--muted); }
+.emotion-verse-link { font-size: .69rem; }
+.emotion-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
+.emotion-next-button { cursor: pointer; border: 1px solid var(--control-border); border-radius: .4rem; padding: .52rem .9rem; font: inherit; font-size: .75rem; color: var(--navigation-text); background: var(--surface-strong); }
+.emotion-next-button:hover { filter: brightness(1.08); }
+.emotion-result-actions span { color: var(--muted); font-size: .63rem; }
+@media (max-width: 620px) {
+  .explore-page .explore-emotion-results { padding: .6rem; }
+  .emotion-verse-card { padding: .7rem; }
+  .explore-page .emotion-verse-text { font-size: .8rem; }
+}
