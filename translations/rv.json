@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "rv",
+  "name": "English Revised Version (1885)",
+  "shortName": "RV",
+  "siteName": "The Holy Bible",
+  "tagline": "Read the English Revised Version (1885) online for free.",
+  "contentVersion": "rv-ebible-2026-12.1",
+  "searchVersion": "rv-search.1",
+  "searchAnalyzer": "porter-en",
+  "baseUrl": "/rv/",
+  "language": "en",
+  "license": "Public domain",
+  "attribution": "English Revised Version (1885), eBible.org engerv",
+  "source": {
+    "adapter": "../scripts/source-adapters/web-usfm.mjs",
+    "archiveUrl": "https://ebible.org/Scriptures/engerv_usfm.zip",
+    "edition": "engerv"
+  },
+  "canon": "./protestant-66.json"
+}
