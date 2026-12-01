@@ -1,0 +1,35 @@
+name: Check live WEB Preview
+on:
+  push:
+    branches:
+      - thefreeholybible-preview
+    paths:
+      - '.github/workflows/check-live-web-preview.yml'
+  workflow_dispatch:
+jobs:
+  check-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Cloudflare Preview WEB landing and chapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://thefreeholybible-preview.thefreeholybible.pages.dev"
+          echo "Checking $BASE/web/"
+          for attempt in $(seq 1 12); do
+            status=$(curl -L -sS -o /tmp/web-home -w '%{http_code}' --max-time 20 "$BASE/web/" || true)
+            if [[ "$status" == "200" ]] && grep -q 'Read the World English Bible online for free.' /tmp/web-home && ! grep -q 'Book not found' /tmp/web-home; then
+              echo "WEB homepage is deployed, HTTP 200"
+              break
+            fi
+            echo "Attempt $attempt: HTTP $status; deployment may still be propagating"
+            if [[ "$attempt" == 12 ]]; then
+              echo "WEB homepage not yet live"
+              exit 1
+            fi
+            sleep 15
+          done
+          status=$(curl -L -sS -o /tmp/web-chapter -w '%{http_code}' --max-time 20 "$BASE/web/genesis/1/")
+          test "$status" = "200"
+          grep -q 'Genesis' /tmp/web-chapter
+          echo "WEB Genesis 1 is deployed, HTTP 200"
