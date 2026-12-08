@@ -36,6 +36,15 @@ export function Reader({ book, chapter }: { book: string; chapter: string }) {
   const scrollFrame = useRef<number>();
   const orderedPaths = useMemo(() => repository.orderedPaths(), [repository, manifest]);
 
+  // Keep the static Scripture fallback visible until the interactive reader
+  // has successfully loaded this exact chapter in the browser.
+  const seoFallbackReady = !loading && !notFound && !unavailable && chapters.has(initialPath);
+  useEffect(() => {
+    if (!seoFallbackReady) return;
+    document.documentElement.classList.add('armorer-reader-ready');
+    return () => document.documentElement.classList.remove('armorer-reader-ready');
+  }, [seoFallbackReady, initialPath]);
+
   const sortPaths = useCallback((paths: Iterable<string>) => [...new Set(paths)].sort(
     (a, b) => orderedPaths.indexOf(a) - orderedPaths.indexOf(b)
   ), [orderedPaths]);
