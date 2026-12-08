@@ -81,8 +81,8 @@ jobs:
           }
           const redirects = await readFile('dist/_redirects', 'utf8');
           for (const id of ['ylt', 'dby', 'wbt', 'drb', 'gnv', 'rv', 'bsb']) {
-            assert.ok(redirects.includes('/' + id + '/:book/:chapter/ /' + id + '/index.html 200'), id + ' chapter rewrite');
-            assert.ok(redirects.includes('/' + id + '/:book/ /' + id + '/index.html 200'), id + ' book rewrite');
+            assert.ok(redirects.includes('/' + id + '/:book/:chapter/ /' + id + '/ 200'), id + ' chapter rewrite');
+            assert.ok(redirects.includes('/' + id + '/:book/ /' + id + '/ 200'), id + ' book rewrite');
           }
           const ads = await readFile('dist/ads.txt', 'utf8');
           const sourceAds = await readFile('ads.txt', 'utf8');

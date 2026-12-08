@@ -366,7 +366,17 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      return (await cachedIndex(CACHE_NAME)) || Response.error();
+      // Serve the actual online route first. Static chapter HTML contains
+      // crawlable Scripture and per-page metadata; returning the cached
+      // homepage for every navigation hides that content behind the SPA shell.
+      try {
+        return await fetch(event.request, { cache: 'no-store' });
+      } catch {
+        // Preserve offline-first behavior when the network is unavailable.
+        return (await cachedIndex(CACHE_NAME)) ||
+          (fallback ? await cachedIndex(fallback) : undefined) ||
+          Response.error();
+      }
     })());
 
     return;

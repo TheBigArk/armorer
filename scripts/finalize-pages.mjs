@@ -8,8 +8,10 @@ const rules = [
   '# Static assets and files take precedence over rewrite rules.',
 ];
 for (const id of dynamicVersions) {
-  rules.push(`/${id}/:book/:chapter/ /${id}/index.html 200`);
-  rules.push(`/${id}/:book/ /${id}/index.html 200`);
+  // Use the edition directory, not /index.html: Pages normalizes index.html to
+  // the directory URL and rejects that destination as a rewrite loop.
+  rules.push(`/${id}/:book/:chapter/ /${id}/ 200`);
+  rules.push(`/${id}/:book/ /${id}/ 200`);
 }
 await writeFile(resolve(dist, '_redirects'), rules.join('\n') + '\n');
 
